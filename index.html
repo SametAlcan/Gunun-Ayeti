@@ -1785,6 +1785,9 @@
       state.theme = ["system", "light", "dark"].includes(profileData.theme) ? profileData.theme : "system";
       state.lastBookmark = profileData.lastBookmark || null;
 
+      // Eski önbelleği temizle ki Google veya eski hesaplarda yeni alim/ayet anında yüklensin
+      if (typeof apiCache !== "undefined") apiCache.clear();
+
       closeAuthModal();
       syncAppUI();
     }
