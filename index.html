@@ -1905,6 +1905,7 @@
       if (!v.note) {
         if (apiCache.has(cacheKey)) {
           document.getElementById("verse-translation").textContent = apiCache.get(cacheKey);
+          renderTafsir();
           return;
         }
         const dot = document.getElementById("api-status-dot");
@@ -1920,6 +1921,7 @@
           if (data && data.data && data.data.text) {
             apiCache.set(cacheKey, data.data.text);
             document.getElementById("verse-translation").textContent = data.data.text;
+            renderTafsir();
           }
         } catch {
           // Çevrimdışıysa yerleşik metin kalır
