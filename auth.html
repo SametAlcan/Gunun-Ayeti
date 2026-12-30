@@ -36,12 +36,14 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, verifyPasswordResetCode, confirmPasswordReset, applyActionCode } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-    // Kendi Firebase config bilgilerini buraya yapıştır
     const firebaseConfig = {
-      apiKey: "FIREBASE_API_KEY",
+      apiKey: "AIzaSyCzPIdpL7L4rWByPy54qQA9NzplP9GTuso",
       authDomain: "gunun-ayeti1.firebaseapp.com",
       projectId: "gunun-ayeti1",
-      appId: "FIREBASE_APP_ID"
+      storageBucket: "gunun-ayeti1.firebasestorage.app",
+      messagingSenderId: "998472578450",
+      appId: "1:998472578450:web:40d4ae15ef7669bc97fd4b",
+      measurementId: "G-N1TT0LFDER"
     };
 
     const app = initializeApp(firebaseConfig);
