@@ -880,6 +880,7 @@
       updateProfile,
       updatePassword,
       verifyBeforeUpdateEmail,
+      sendEmailVerification,
       deleteUser,
       EmailAuthProvider,
       reauthenticateWithCredential
@@ -2406,6 +2407,12 @@
         try {
           const cred = await createUserWithEmailAndPassword(auth, email, pass);
           try { await updateProfile(cred.user, { displayName: username }); } catch {}
+          // Kayıt sonrası e-posta doğrulama bağlantısı gönder
+          try {
+            await sendEmailVerification(cred.user, ACTION_CODE_SETTINGS);
+          } catch (verifyErr) {
+            console.warn("Doğrulama e-postası gönderilemedi:", verifyErr);
+          }
           if (db) {
             try {
               await setDoc(doc(db, "artifacts", appId, "public", "data", "usernames", username.toLowerCase()), {
@@ -3028,6 +3035,21 @@
       };
       document.getElementById("btn-open-quran").addEventListener("click", openQuran);
       document.getElementById("btn-close-quran").addEventListener("click", closeQuran);
+      document.getElementById("quran-backdrop").addEventListener("click", (e) => {
+        if (e.target.id === "quran-backdrop") closeQuran();
+      });
+      document.getElementById("btn-quran-back").addEventListener("click", () => {
+        document.getElementById("surah-sidebar").classList.remove("hidden");
+        document.getElementById("surah-reader").classList.add("hidden");
+        document.getElementById("surah-reader").classList.remove("flex");
+        document.getElementById("btn-quran-back").classList.add("hidden");
+      });
+      document.getElementById("surah-search").addEventListener("input", (e) => {
+        renderSurahList(e.target.value);
+      });
+      document.getElementById("btn-resume-bookmark").addEventListener("click", () => {
+        if (state.lastBookmark) loadSurah(state.lastBookmark.surah, state.lastBookmark.ayah);
+      });
       const rerenderActiveSurahFromCache = () => {
         const meta = SURAHS.find(s => s[0] === state.activeSurah) || [state.activeSurah, "Sure", "", 0];
         const scholar = getCurrentScholar();
