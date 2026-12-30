@@ -716,8 +716,9 @@
         </div>
 
         <!-- Sekmeler -->
-        <div class="grid grid-cols-3 gap-1 p-1 rounded-2xl surface-soft text-xs font-medium">
+        <div class="grid grid-cols-4 gap-1 p-1 rounded-2xl surface-soft text-[11px] sm:text-xs font-medium">
           <button id="acc-tab-profile" type="button" class="py-2 rounded-xl transition bg-accent">Profil</button>
+          <button id="acc-tab-email" type="button" class="py-2 rounded-xl transition text-muted">E-posta</button>
           <button id="acc-tab-password" type="button" class="py-2 rounded-xl transition text-muted">Şifre</button>
           <button id="acc-tab-delete" type="button" class="py-2 rounded-xl transition text-muted">Hesabı Sil</button>
         </div>
@@ -736,6 +737,31 @@
           <button type="submit"
             class="w-full py-2.5 rounded-2xl bg-accent text-sm font-semibold hover:opacity-90 active:scale-[0.99] transition">
             Kullanıcı Adını Kaydet
+          </button>
+        </form>
+
+        <!-- 1.5) E-posta Değiştirme -->
+        <form id="form-change-email" class="hidden space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1.5">Mevcut E-posta</label>
+            <div id="current-email-display" class="w-full px-3.5 py-2.5 rounded-2xl surface-soft text-sm text-muted truncate">—</div>
+          </div>
+          <div>
+            <label for="new-email-input" class="block text-xs font-medium text-muted mb-1.5">Yeni E-posta Adresi</label>
+            <input id="new-email-input" type="email" required placeholder="yeni@eposta.com"
+              class="w-full px-3.5 py-2.5 rounded-2xl surface-soft text-sm outline-none focus:ring-2 focus:ring-current/20" />
+          </div>
+          <div>
+            <label for="email-curr-password-input" class="block text-xs font-medium text-muted mb-1.5">Onay için Mevcut Şifre</label>
+            <input id="email-curr-password-input" type="password" required placeholder="••••••••"
+              class="w-full px-3.5 py-2.5 rounded-2xl surface-soft text-sm outline-none focus:ring-2 focus:ring-current/20" />
+          </div>
+          <p class="text-[11px] text-muted leading-relaxed">
+            Yeni e-posta adresinize bir doğrulama bağlantısı gönderilir. Bağlantıya tıkladığınızda e-posta adresiniz güncellenir.
+          </p>
+          <button type="submit"
+            class="w-full py-2.5 rounded-2xl bg-accent text-sm font-semibold hover:opacity-90 active:scale-[0.99] transition">
+            E-postayı Güncelle
           </button>
         </form>
 
@@ -852,6 +878,7 @@
       onAuthStateChanged,
       updateProfile,
       updatePassword,
+      verifyBeforeUpdateEmail,
       deleteUser,
       EmailAuthProvider,
       reauthenticateWithCredential
@@ -2300,13 +2327,15 @@
         syncAppUI();
       });
 
-      // Hesap Yönetimi Modal (Kullanıcı Adı, Şifre, Hesap Silme)
+      // Hesap Yönetimi Modal (Kullanıcı Adı, E-posta, Şifre, Hesap Silme)
       const accBackdrop = document.getElementById("account-backdrop");
       const accMsg = document.getElementById("acc-message");
       const accTabProfile = document.getElementById("acc-tab-profile");
+      const accTabEmail = document.getElementById("acc-tab-email");
       const accTabPassword = document.getElementById("acc-tab-password");
       const accTabDelete = document.getElementById("acc-tab-delete");
       const formEditUsername = document.getElementById("form-edit-username");
+      const formChangeEmail = document.getElementById("form-change-email");
       const formChangePassword = document.getElementById("form-change-password");
       const accPanelDelete = document.getElementById("acc-panel-delete");
 
@@ -2320,11 +2349,13 @@
       const switchAccTab = (tab) => {
         clearAccMsg();
         formEditUsername.classList.toggle("hidden", tab !== "profile");
+        formChangeEmail.classList.toggle("hidden", tab !== "email");
         formChangePassword.classList.toggle("hidden", tab !== "password");
         accPanelDelete.classList.toggle("hidden", tab !== "delete");
 
         [
           [accTabProfile, "profile"],
+          [accTabEmail, "email"],
           [accTabPassword, "password"],
           [accTabDelete, "delete"]
         ].forEach(([btn, key]) => {
@@ -2342,6 +2373,9 @@
         if (state.isGuest || !state.user) return;
         profPop.classList.add("hidden");
         document.getElementById("edit-username-input").value = state.user.username || "";
+        document.getElementById("current-email-display").textContent = state.user.email || "—";
+        document.getElementById("new-email-input").value = "";
+        document.getElementById("email-curr-password-input").value = "";
         document.getElementById("curr-password-input").value = "";
         document.getElementById("new-password-input").value = "";
         document.getElementById("new-password-confirm").value = "";
@@ -2356,6 +2390,7 @@
         if (e.target.id === "account-backdrop") closeAccModal();
       });
       accTabProfile.addEventListener("click", () => switchAccTab("profile"));
+      accTabEmail.addEventListener("click", () => switchAccTab("email"));
       accTabPassword.addEventListener("click", () => switchAccTab("password"));
       accTabDelete.addEventListener("click", () => switchAccTab("delete"));
 
@@ -2408,6 +2443,77 @@
         state.user.username = newName;
         updateProfileUI();
         showAccMsg("Kullanıcı adınız başarıyla güncellendi.", "success");
+      });
+
+      // 1.5) E-posta Değiştirme
+      formChangeEmail.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        clearAccMsg();
+        if (state.isGuest || !state.user) return;
+
+        const newEmail = document.getElementById("new-email-input").value.trim().toLowerCase();
+        const currPass = document.getElementById("email-curr-password-input").value;
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!emailRegex.test(newEmail)) {
+          showAccMsg("Lütfen geçerli bir e-posta adresi girin.");
+          return;
+        }
+        if (newEmail === (state.user.email || "").toLowerCase()) {
+          showAccMsg("Yeni e-posta adresi mevcut e-posta adresinizle aynı olamaz.");
+          return;
+        }
+
+        if (state.isLocalAuth) {
+          const users = getLocalUsers();
+          const oldKey = (state.user.email || "").toLowerCase();
+          const acc = users[oldKey];
+          if (!acc || acc.passHash !== simplePassHash(currPass)) {
+            showAccMsg("Mevcut şifreniz hatalı.");
+            return;
+          }
+          if (users[newEmail]) {
+            showAccMsg("Bu e-posta adresi başka bir hesap tarafından kullanılıyor.");
+            return;
+          }
+          users[newEmail] = { ...acc, email: newEmail };
+          delete users[oldKey];
+          saveLocalUsers(users);
+          state.user.email = newEmail;
+          document.getElementById("current-email-display").textContent = newEmail;
+          formChangeEmail.reset();
+          updateProfileUI();
+          showAccMsg("E-posta adresiniz başarıyla güncellendi.", "success");
+          return;
+        }
+
+        if (firebaseReady && auth?.currentUser) {
+          const fbUser = auth.currentUser;
+          const usesPassword = (fbUser.providerData || []).some(p => p.providerId === "password");
+          if (!usesPassword) {
+            showAccMsg("Google ile giriş yaptığınız için e-posta adresinizi Google hesabınız üzerinden değiştirebilirsiniz.");
+            return;
+          }
+          try {
+            const cred = EmailAuthProvider.credential(fbUser.email, currPass);
+            await reauthenticateWithCredential(fbUser, cred);
+            await verifyBeforeUpdateEmail(fbUser, newEmail);
+            formChangeEmail.reset();
+            showAccMsg("Yeni e-posta adresinize doğrulama bağlantısı gönderildi. Lütfen gelen kutunuzu (ve spam klasörünü) kontrol edip bağlantıya tıklayın.", "success");
+          } catch (err) {
+            if (err.code === "auth/wrong-password" || err.code === "auth/invalid-credential") {
+              showAccMsg("Mevcut şifreniz hatalı.");
+            } else if (err.code === "auth/email-already-in-use") {
+              showAccMsg("Bu e-posta adresi zaten başka bir hesap tarafından kullanılıyor.");
+            } else if (err.code === "auth/invalid-email") {
+              showAccMsg("Geçersiz bir e-posta adresi girdiniz.");
+            } else if (err.code === "auth/requires-recent-login") {
+              showAccMsg("Güvenlik için çıkış yapıp tekrar giriş yaptıktan sonra deneyin.");
+            } else {
+              showAccMsg("E-posta değiştirme isteği gönderilemedi. Lütfen tekrar deneyin.");
+            }
+          }
+        }
       });
 
       // 2) Şifre Değiştirme
@@ -2541,6 +2647,7 @@
         syncAppUI();
       });
 
+      // Hesap Yönetimi Modal (Kullanıcı Adı, E-posta, Şifre, Hesap Silme)
       // Ayarlar
       const openSettings = () => {
         document.getElementById("settings-backdrop").classList.add("open");
