@@ -1010,7 +1010,19 @@
 
       onAuthStateChanged(auth, async (fbUser) => {
         if (fbUser && !state.isLocalAuth) {
-          await loadOrCreateUserProfile(fbUser);
+          if (fbUser.emailVerified) {
+            await loadOrCreateUserProfile(fbUser);
+          } else {
+            const isGoogle = (fbUser.providerData || []).some(p => p.providerId === "google.com");
+            if (isGoogle && db) {
+              try {
+                const snap = await getDoc(userDocRef(fbUser.uid));
+                if (snap.exists()) {
+                  await loadOrCreateUserProfile(fbUser);
+                }
+              } catch {}
+            }
+          }
         }
       });
     } catch (err) {
@@ -1769,7 +1781,34 @@
           const snap = await getDoc(userDocRef(fbUser.uid));
           if (snap.exists()) {
             const d = snap.data();
+            const oldDbEmail = (d.email || "").toLowerCase();
             profileData = { ...profileData, ...d };
+            // Firebase Auth üzerindeki e-posta her zaman tek doğruluk kaynağıdır
+            if (fbUser.email) {
+              const authEmail = fbUser.email.toLowerCase();
+              profileData.email = fbUser.email;
+              if (oldDbEmail && oldDbEmail !== authEmail) {
+                try {
+                  await updateDoc(userDocRef(fbUser.uid), { email: authEmail });
+                } catch {}
+                const unameKey = (profileData.username || "").trim().toLowerCase();
+                if (unameKey) {
+                  try {
+                    await setDoc(doc(db, "artifacts", appId, "public", "data", "usernames", unameKey), {
+                      username: profileData.username,
+                      email: authEmail,
+                      uid: fbUser.uid
+                    }, { merge: true });
+                  } catch {}
+                }
+                // Yerel yedekte eski e-posta varsa temizle
+                const localUsers = getLocalUsers();
+                if (localUsers[oldDbEmail]) {
+                  delete localUsers[oldDbEmail];
+                  saveLocalUsers(localUsers);
+                }
+              }
+            }
           } else {
             await setDoc(userDocRef(fbUser.uid), profileData);
           }
@@ -2287,19 +2326,68 @@
         try {
           const cred = await signInWithPopup(auth, googleProvider);
           const gUser = cred.user;
-          if (db && gUser.email) {
-            const safeUname = (gUser.displayName || gUser.email.split("@")[0]).trim().toLowerCase();
-            if (safeUname && !containsProfanity(safeUname)) {
-              try {
-                await setDoc(doc(db, "artifacts", appId, "public", "data", "usernames", safeUname), {
-                  username: gUser.displayName || safeUname,
-                  email: gUser.email.toLowerCase(),
-                  uid: gUser.uid
-                }, { merge: true });
-              } catch {}
+          let snapExists = false;
+          if (db) {
+            try {
+              const snap = await getDoc(userDocRef(gUser.uid));
+              snapExists = snap.exists();
+            } catch (err) {
+              console.warn("Google profil kontrol hatası:", err);
             }
           }
-          await loadOrCreateUserProfile(gUser, gUser.displayName || null);
+
+          if (snapExists) {
+            // Hesap zaten varsa doğrulama e-postası göndermeden doğrudan giriş yap
+            await loadOrCreateUserProfile(gUser);
+            return;
+          }
+
+          // Uygulamada hesabı henüz yoksa ilk profili ve kullanıcı adı eşleşmesini oluştur
+          const todayStr = formatYMD(new Date());
+          const initialUsername = gUser.displayName || (gUser.email ? gUser.email.split("@")[0] : "Kullanıcı");
+          const initialProfile = {
+            username: initialUsername,
+            email: (gUser.email || "").toLowerCase(),
+            registrationDate: todayStr,
+            lang: state.lang || "tr",
+            scholarId: state.scholarId || "tr.diyanet",
+            theme: state.theme || "system",
+            lastBookmark: state.lastBookmark || null
+          };
+
+          if (db) {
+            try {
+              await setDoc(userDocRef(gUser.uid), initialProfile);
+            } catch (err) {
+              console.warn("İlk Google profili kaydedilemedi:", err);
+            }
+            if (gUser.email) {
+              const safeUname = initialUsername.trim().toLowerCase();
+              if (safeUname && !containsProfanity(safeUname)) {
+                try {
+                  await setDoc(doc(db, "artifacts", appId, "public", "data", "usernames", safeUname), {
+                    username: initialUsername,
+                    email: gUser.email.toLowerCase(),
+                    uid: gUser.uid
+                  }, { merge: true });
+                } catch {}
+              }
+            }
+          }
+
+          if (!gUser.emailVerified) {
+            try {
+              await sendEmailVerification(gUser, ACTION_CODE_SETTINGS);
+            } catch (verifyErr) {
+              console.warn("Google doğrulama e-postası gönderilemedi:", verifyErr);
+            }
+            try { await signOut(auth); } catch {}
+            showAuthMsg("Hesabınız oluşturuldu! Lütfen e-posta adresinize gönderilen doğrulama bağlantısına tıklayıp hesabınızı doğruladıktan sonra giriş yapın.", "success");
+            return;
+          }
+
+          // Google hesabı zaten doğrulanmış olduğu için doğrudan girişe izin ver
+          await loadOrCreateUserProfile(gUser, initialUsername);
         } catch (err) {
           if (err.code === "auth/popup-closed-by-user") {
             showAuthMsg("Google giriş penceresi kapatıldı.");
@@ -2361,6 +2449,14 @@
 
         try {
           const cred = await signInWithEmailAndPassword(auth, resolvedEmail, pass);
+          if (!cred.user.emailVerified) {
+            try {
+              await sendEmailVerification(cred.user, ACTION_CODE_SETTINGS);
+            } catch {}
+            try { await signOut(auth); } catch {}
+            showAuthMsg("Giriş yapmadan önce e-posta adresinizi doğrulamanız gerekiyor. Doğrulama bağlantısı e-postanıza tekrar gönderildi; lütfen gelen kutunuzu (ve spam klasörünü) kontrol edin.");
+            return;
+          }
           await loadOrCreateUserProfile(cred.user);
         } catch (err) {
           if (isFirebaseEnvError(err)) {
@@ -2369,8 +2465,7 @@
           } else if (err.code === "auth/invalid-email") {
             showAuthMsg("Geçersiz bir e-posta adresi girdiniz.");
           } else if (err.code === "auth/user-not-found" || err.code === "auth/wrong-password" || err.code === "auth/invalid-credential") {
-            const localTry = localLoginUser(identifier, pass);
-            if (!localTry.ok) showAuthMsg("E-posta/kullanıcı adı veya şifre hatalı.");
+            showAuthMsg("E-posta/kullanıcı adı veya şifre hatalı.");
           } else {
             showAuthMsg("Giriş başarısız. Bilgilerinizi kontrol edin.");
           }
@@ -2407,13 +2502,23 @@
         try {
           const cred = await createUserWithEmailAndPassword(auth, email, pass);
           try { await updateProfile(cred.user, { displayName: username }); } catch {}
-          // Kayıt sonrası e-posta doğrulama bağlantısı gönder
-          try {
-            await sendEmailVerification(cred.user, ACTION_CODE_SETTINGS);
-          } catch (verifyErr) {
-            console.warn("Doğrulama e-postası gönderilemedi:", verifyErr);
-          }
+
+          // İlk Firestore profili ve kullanıcı adı eşleşmesini oluştur
           if (db) {
+            const todayStr = formatYMD(new Date());
+            try {
+              await setDoc(userDocRef(cred.user.uid), {
+                username,
+                email,
+                registrationDate: todayStr,
+                lang: state.lang || "tr",
+                scholarId: state.scholarId || "tr.diyanet",
+                theme: state.theme || "system",
+                lastBookmark: state.lastBookmark || null
+              });
+            } catch (profErr) {
+              console.warn("İlk profil kaydedilemedi:", profErr);
+            }
             try {
               await setDoc(doc(db, "artifacts", appId, "public", "data", "usernames", username.toLowerCase()), {
                 username,
@@ -2424,7 +2529,19 @@
               console.warn("Kullanıcı adı eşleşmesi kaydedilemedi:", mapErr);
             }
           }
-          await loadOrCreateUserProfile(cred.user, username);
+
+          // Doğrulama bağlantısını gönder ve doğrulanana kadar oturumu kapat
+          try {
+            await sendEmailVerification(cred.user, ACTION_CODE_SETTINGS);
+          } catch (verifyErr) {
+            console.warn("Doğrulama e-postası gönderilemedi:", verifyErr);
+          }
+          try { await signOut(auth); } catch {}
+
+          switchAuthTab("login");
+          document.getElementById("login-email").value = email;
+          document.getElementById("login-password").value = "";
+          showAuthMsg("Hesabınız oluşturuldu! E-posta adresinize doğrulama bağlantısı gönderildi. Lütfen gelen kutunuzu (ve spam klasörünü) kontrol edip doğruladıktan sonra giriş yapın.", "success");
         } catch (err) {
           if (isFirebaseEnvError(err)) {
             const res = localRegisterUser(username, email, pass);
@@ -3084,44 +3201,31 @@
       });
     }
 
-    // Firebase şifre sıfırlama ve e-posta değiştirme linklerinden (?mode=...&oobCode=...) gelindiğinde çalışır
+    // Firebase şifre sıfırlama, e-posta doğrulama ve e-posta değiştirme linklerinden (?mode=...&oobCode=...) gelindiğinde çalışır
     async function initFirebaseActionResetHandler() {
       const params = new URLSearchParams(window.location.search);
       const mode = params.get("mode");
       const oobCode = params.get("oobCode");
 
-      if (!oobCode || (mode !== "resetPassword" && mode !== "verifyAndChangeEmail")) return;
+      if (!oobCode || (mode !== "resetPassword" && mode !== "verifyAndChangeEmail" && mode !== "verifyEmail")) return;
 
       const backdrop = document.getElementById("fb-reset-backdrop");
-      const titleEl = backdrop.querySelector("h2");
-      const subtitle = document.getElementById("fb-reset-subtitle");
-      const msgBox = document.getElementById("fb-reset-message");
-      const form = document.getElementById("form-fb-reset-confirm");
-      const cancelBtn = document.getElementById("btn-fb-reset-cancel");
-      const submitBtn = document.getElementById("btn-fb-reset-submit");
-
-      const showFbResetMsg = (text, type = "error") => {
-        msgBox.textContent = text;
-        msgBox.className = `px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed ${type === "success" ? "msg-success" : "msg-error"}`;
-        msgBox.classList.remove("hidden");
-      };
-
-      const cleanUrl = () => {
-        window.history.replaceState({}, document.title, window.location.pathname);
-      };
-
-      backdrop.classList.remove("hidden");
-      form.classList.add("hidden");
-
-      cancelBtn.addEventListener("click", () => {
-        cleanUrl();
-        backdrop.classList.add("hidden");
-        openAuthModal("login");
-      });
-
-      if (!firebaseReady || !auth) {
-        subtitle.textContent = "Bağlantı doğrulanamadı.";
-        showFbResetMsg("Doğrulama servisi şu an kullanılamıyor. Lütfen daha sonra tekrar deneyin.");
+      // 0) E-posta Doğrulama Ekranı (Yeni Kayıt)
+      if (mode === "verifyEmail") {
+        if (titleEl) titleEl.textContent = "E-posta Doğrulama";
+        subtitle.textContent = "E-posta adresiniz doğrulanıyor...";
+        try {
+          await applyActionCode(auth, oobCode);
+          if (auth.currentUser) {
+            try { await auth.currentUser.reload(); } catch {}
+          }
+          subtitle.textContent = "İşlem tamamlandı.";
+          showFbResetMsg("E-posta adresiniz başarıyla doğrulandı! Artık giriş yapabilirsiniz.", "success");
+          cancelBtn.textContent = "Giriş Menüsüne Dön";
+        } catch {
+          subtitle.textContent = "Bağlantı geçersiz veya süresi dolmuş.";
+          showFbResetMsg("Bu doğrulama bağlantısının süresi dolmuş veya daha önce kullanılmış. Giriş yapmayı deneyerek yeni bir doğrulama bağlantısı alabilirsiniz.");
+        }
         return;
       }
 
@@ -3130,7 +3234,35 @@
         if (titleEl) titleEl.textContent = "E-posta Değişikliği";
         subtitle.textContent = "Yeni e-posta adresiniz doğrulanıyor...";
         try {
+          const oldEmail = auth.currentUser?.email ? auth.currentUser.email.toLowerCase() : null;
           await applyActionCode(auth, oobCode);
+          if (auth.currentUser) {
+            try {
+              await auth.currentUser.reload();
+              const newEmail = (auth.currentUser.email || "").toLowerCase();
+              if (newEmail && db) {
+                try {
+                  await updateDoc(userDocRef(auth.currentUser.uid), { email: newEmail });
+                } catch {}
+                const uname = (state.user?.username || auth.currentUser.displayName || "").trim().toLowerCase();
+                if (uname) {
+                  try {
+                    await setDoc(doc(db, "artifacts", appId, "public", "data", "usernames", uname), {
+                      email: newEmail,
+                      uid: auth.currentUser.uid
+                    }, { merge: true });
+                  } catch {}
+                }
+              }
+              if (oldEmail && newEmail && oldEmail !== newEmail) {
+                const localUsers = getLocalUsers();
+                if (localUsers[oldEmail]) {
+                  delete localUsers[oldEmail];
+                  saveLocalUsers(localUsers);
+                }
+              }
+            } catch {}
+          }
           subtitle.textContent = "İşlem tamamlandı.";
           showFbResetMsg("E-posta adresiniz başarıyla güncellendi ve doğrulandı. Giriş menüsünden yeni e-posta adresinizle giriş yapabilirsiniz.", "success");
           cancelBtn.textContent = "Giriş Menüsüne Dön";
