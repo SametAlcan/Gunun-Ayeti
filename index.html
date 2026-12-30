@@ -2211,6 +2211,12 @@
           showAuthMsg("Girdiğiniz şifreler birbiriyle eşleşmiyor.");
           return;
         }
+        const localUsers = getLocalUsers();
+        const existingAcc = localUsers[pendingResetEmail.toLowerCase()];
+        if (existingAcc && existingAcc.passHash === simplePassHash(newPass)) {
+          showAuthMsg("Eski şifre ile yeni şifre aynı olamaz.");
+          return;
+        }
 
         updateLocalAccountData(pendingResetEmail, { passHash: simplePassHash(newPass) });
         resetNewPassBox.classList.add("hidden");
@@ -2379,6 +2385,10 @@
         }
         if (newPass !== confirmPass) {
           showAccMsg("Yeni şifreler birbiriyle eşleşmiyor.");
+          return;
+        }
+        if (newPass === currPass) {
+          showAccMsg("Eski şifre ile yeni şifre aynı olamaz.");
           return;
         }
 
