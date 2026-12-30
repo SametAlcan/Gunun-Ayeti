@@ -1010,17 +1010,20 @@
 
       onAuthStateChanged(auth, async (fbUser) => {
         if (fbUser && !state.isLocalAuth) {
-          if (fbUser.emailVerified) {
-            await loadOrCreateUserProfile(fbUser);
+          const isGoogle = (fbUser.providerData || []).some(p => p.providerId === "google.com");
+          if (isGoogle) {
+            // Google hesapları Firebase Auth'da emailVerified=true gelir.
+            // Uygulama içi appEmailVerified onayını Firestore'dan kontrol etmeden içeri alma.
+            if (!db) return;
+            try {
+              const snap = await getDoc(userDocRef(fbUser.uid));
+              if (snap.exists() && snap.data().appEmailVerified !== false) {
+                await loadOrCreateUserProfile(fbUser);
+              }
+            } catch {}
           } else {
-            const isGoogle = (fbUser.providerData || []).some(p => p.providerId === "google.com");
-            if (isGoogle && db) {
-              try {
-                const snap = await getDoc(userDocRef(fbUser.uid));
-                if (snap.exists()) {
-                  await loadOrCreateUserProfile(fbUser);
-                }
-              } catch {}
+            if (fbUser.emailVerified) {
+              await loadOrCreateUserProfile(fbUser);
             }
           }
         }
@@ -1770,6 +1773,7 @@
         username: preferredUsername || fbUser.displayName || (fbUser.email ? fbUser.email.split("@")[0] : "Kullanıcı"),
         email: fbUser.email || "",
         registrationDate: todayStr,
+        appEmailVerified: true,
         lang: state.lang || "tr",
         scholarId: state.scholarId || "tr.diyanet",
         theme: state.theme || "system",
@@ -2327,28 +2331,58 @@
           const cred = await signInWithPopup(auth, googleProvider);
           const gUser = cred.user;
           let snapExists = false;
+          let snapData = null;
           if (db) {
             try {
               const snap = await getDoc(userDocRef(gUser.uid));
               snapExists = snap.exists();
+              if (snapExists) snapData = snap.data();
             } catch (err) {
               console.warn("Google profil kontrol hatası:", err);
             }
           }
 
-          if (snapExists) {
-            // Hesap zaten varsa doğrulama e-postası göndermeden doğrudan giriş yap
+          if (snapExists && snapData?.appEmailVerified !== false) {
+            // Hesap zaten var ve doğrulanmış — doğrulama e-postası göndermeden doğrudan giriş yap
             await loadOrCreateUserProfile(gUser);
             return;
           }
 
-          // Uygulamada hesabı henüz yoksa ilk profili ve kullanıcı adı eşleşmesini oluştur
+          if (snapExists && snapData?.appEmailVerified === false) {
+            // E-posta doğrulama linkine tıklandığında bırakılan yerel işaretçi varsa Firestore'u güncelle ve içeri al
+            const verifiedMarkerKey = "ga_verified_uid_" + gUser.uid;
+            if (localStorage.getItem(verifiedMarkerKey) === "1") {
+              if (db) {
+                try {
+                  await updateDoc(userDocRef(gUser.uid), { appEmailVerified: true });
+                } catch {}
+              }
+              localStorage.removeItem(verifiedMarkerKey);
+              localStorage.removeItem("ga_pending_google_verify_uid");
+              await loadOrCreateUserProfile(gUser);
+              return;
+            }
+
+            // Henüz doğrulanmamış — tekrar doğrulama bağlantısı gönder ve oturumu kapat
+            localStorage.setItem("ga_pending_google_verify_uid", gUser.uid);
+            try {
+              await sendEmailVerification(gUser, ACTION_CODE_SETTINGS);
+            } catch (verifyErr) {
+              console.warn("Google doğrulama e-postası tekrar gönderilemedi:", verifyErr);
+            }
+            try { await signOut(auth); } catch {}
+            showAuthMsg("Giriş yapmadan önce Google hesabınızı doğrulamanız gerekiyor. Doğrulama bağlantısı Gmail adresinize tekrar gönderildi; lütfen gelen kutunuzu (ve spam klasörünü) kontrol edip doğruladıktan sonra tekrar giriş yapın.");
+            return;
+          }
+
+          // Uygulamada hesabı henüz yoksa ilk profili appEmailVerified: false olarak oluştur
           const todayStr = formatYMD(new Date());
           const initialUsername = gUser.displayName || (gUser.email ? gUser.email.split("@")[0] : "Kullanıcı");
           const initialProfile = {
             username: initialUsername,
             email: (gUser.email || "").toLowerCase(),
             registrationDate: todayStr,
+            appEmailVerified: false,
             lang: state.lang || "tr",
             scholarId: state.scholarId || "tr.diyanet",
             theme: state.theme || "system",
@@ -2375,19 +2409,16 @@
             }
           }
 
-          if (!gUser.emailVerified) {
-            try {
-              await sendEmailVerification(gUser, ACTION_CODE_SETTINGS);
-            } catch (verifyErr) {
-              console.warn("Google doğrulama e-postası gönderilemedi:", verifyErr);
-            }
-            try { await signOut(auth); } catch {}
-            showAuthMsg("Hesabınız oluşturuldu! Lütfen e-posta adresinize gönderilen doğrulama bağlantısına tıklayıp hesabınızı doğruladıktan sonra giriş yapın.", "success");
-            return;
+          // Doğrulama bağlantısı gönder, bekleyen UID'yi kaydet ve hemen oturumu kapat
+          localStorage.setItem("ga_pending_google_verify_uid", gUser.uid);
+          try {
+            await sendEmailVerification(gUser, ACTION_CODE_SETTINGS);
+          } catch (verifyErr) {
+            console.warn("Google doğrulama e-postası gönderilemedi:", verifyErr);
           }
-
-          // Google hesabı zaten doğrulanmış olduğu için doğrudan girişe izin ver
-          await loadOrCreateUserProfile(gUser, initialUsername);
+          try { await signOut(auth); } catch {}
+          showAuthMsg("Hesabınız oluşturuldu! Gmail adresinize bir doğrulama bağlantısı gönderildi. Lütfen gelen kutunuzu (ve spam klasörünü) kontrol edip doğruladıktan sonra giriş yapın.", "success");
+          return;
         } catch (err) {
           if (err.code === "auth/popup-closed-by-user") {
             showAuthMsg("Google giriş penceresi kapatıldı.");
@@ -3210,6 +3241,38 @@
       if (!oobCode || (mode !== "resetPassword" && mode !== "verifyAndChangeEmail" && mode !== "verifyEmail")) return;
 
       const backdrop = document.getElementById("fb-reset-backdrop");
+      const titleEl = backdrop.querySelector("h2");
+      const subtitle = document.getElementById("fb-reset-subtitle");
+      const msgBox = document.getElementById("fb-reset-message");
+      const form = document.getElementById("form-fb-reset-confirm");
+      const cancelBtn = document.getElementById("btn-fb-reset-cancel");
+      const submitBtn = document.getElementById("btn-fb-reset-submit");
+
+      const showFbResetMsg = (text, type = "error") => {
+        msgBox.textContent = text;
+        msgBox.className = `px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed ${type === "success" ? "msg-success" : "msg-error"}`;
+        msgBox.classList.remove("hidden");
+      };
+
+      const cleanUrl = () => {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      };
+
+      backdrop.classList.remove("hidden");
+      form.classList.add("hidden");
+
+      cancelBtn.addEventListener("click", () => {
+        cleanUrl();
+        backdrop.classList.add("hidden");
+        openAuthModal("login");
+      });
+
+      if (!firebaseReady || !auth) {
+        subtitle.textContent = "Bağlantı doğrulanamadı.";
+        showFbResetMsg("Doğrulama servisi şu an kullanılamıyor. Lütfen daha sonra tekrar deneyin.");
+        return;
+      }
+
       // 0) E-posta Doğrulama Ekranı (Yeni Kayıt)
       if (mode === "verifyEmail") {
         if (titleEl) titleEl.textContent = "E-posta Doğrulama";
@@ -3218,6 +3281,19 @@
           await applyActionCode(auth, oobCode);
           if (auth.currentUser) {
             try { await auth.currentUser.reload(); } catch {}
+          }
+          // İlk kez Google ile kayıt olan kullanıcı için appEmailVerified bayrağını işaretle
+          const pendingUid = localStorage.getItem("ga_pending_google_verify_uid");
+          if (pendingUid) {
+            localStorage.setItem("ga_verified_uid_" + pendingUid, "1");
+            if (firebaseReady && db) {
+              try {
+                await updateDoc(userDocRef(pendingUid), { appEmailVerified: true });
+                localStorage.removeItem("ga_pending_google_verify_uid");
+              } catch {}
+            } else {
+              localStorage.removeItem("ga_pending_google_verify_uid");
+            }
           }
           subtitle.textContent = "İşlem tamamlandı.";
           showFbResetMsg("E-posta adresiniz başarıyla doğrulandı! Artık giriş yapabilirsiniz.", "success");
