@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Günün Ayeti — Hesap Doğrulama</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 16px; }
+    .card { width: 100%; max-width: 420px; background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 24px; }
+    h1 { margin: 0 0 8px; font-size: 20px; }
+    p { margin: 0 0 16px; color: #cbd5e1; font-size: 14px; line-height: 1.5; }
+    input { width: 100%; box-sizing: border-box; padding: 11px 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; margin-bottom: 12px; }
+    button { width: 100%; padding: 11px 14px; border: 0; border-radius: 8px; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; }
+    .msg { margin-top: 12px; font-size: 13px; color: #93c5fd; }
+    .err { color: #fca5a5; }
+    .hidden { display: none; }
+    a { color: #93c5fd; display: inline-block; margin-top: 16px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1 id="title">İşlem kontrol ediliyor...</h1>
+    <p id="desc">Bağlantı doğrulanıyor, lütfen bekleyin.</p>
+
+    <form id="reset-form" class="hidden">
+      <input id="new-pass" type="password" minlength="6" placeholder="Yeni şifre (en az 6 karakter)" required />
+      <input id="new-pass-2" type="password" minlength="6" placeholder="Yeni şifre tekrar" required />
+      <button type="submit">Şifreyi Güncelle</button>
+    </form>
+
+    <div id="status" class="msg"></div>
+    <a href="https://sametalcan.github.io/Gunun-Ayeti/">Günün Ayeti'ne dön</a>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, verifyPasswordResetCode, confirmPasswordReset, applyActionCode } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    // Kendi Firebase config bilgilerini buraya yapıştır
+    const firebaseConfig = {
+      apiKey: "FIREBASE_API_KEY",
+      authDomain: "gunun-ayeti1.firebaseapp.com",
+      projectId: "gunun-ayeti1",
+      appId: "FIREBASE_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const params = new URLSearchParams(location.search);
+    const mode = params.get("mode");
+    const oobCode = params.get("oobCode");
+
+    const titleEl = document.getElementById("title");
+    const descEl = document.getElementById("desc");
+    const statusEl = document.getElementById("status");
+    const formEl = document.getElementById("reset-form");
+
+    const setStatus = (text, isErr = false) => {
+      statusEl.textContent = text;
+      statusEl.className = isErr ? "msg err" : "msg";
+    };
+
+    if (!mode || !oobCode) {
+      titleEl.textContent = "Geçersiz bağlantı";
+      descEl.textContent = "Doğrulama kodu bulunamadı.";
+    } else if (mode === "resetPassword") {
+      verifyPasswordResetCode(auth, oobCode)
+        .then((email) => {
+          titleEl.textContent = "Yeni Şifre Belirle";
+          descEl.textContent = `${email} hesabı için yeni şifreni gir.`;
+          formEl.classList.remove("hidden");
+
+          formEl.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const p1 = document.getElementById("new-pass").value;
+            const p2 = document.getElementById("new-pass-2").value;
+            if (p1 !== p2) return setStatus("Şifreler eşleşmiyor.", true);
+            try {
+              await confirmPasswordReset(auth, oobCode, p1);
+              formEl.classList.add("hidden");
+              setStatus("Şifren güncellendi. Giriş ekranına dönebilirsin.");
+            } catch {
+              setStatus("Şifre güncellenemedi. Bağlantı süresi dolmuş olabilir.", true);
+            }
+          });
+        })
+        .catch(() => {
+          titleEl.textContent = "Bağlantı geçersiz";
+          descEl.textContent = "Şifre sıfırlama bağlantısı süresi dolmuş veya daha önce kullanılmış.";
+        });
+    } else if (mode === "verifyAndChangeEmail" || mode === "recoverEmail" || mode === "verifyEmail") {
+      applyActionCode(auth, oobCode)
+        .then(() => {
+          titleEl.textContent = "İşlem Onaylandı";
+          descEl.textContent = "E-posta doğrulama/değiştirme işlemi başarıyla tamamlandı.";
+        })
+        .catch(() => {
+          titleEl.textContent = "Doğrulama başarısız";
+          descEl.textContent = "Bağlantı geçersiz veya süresi dolmuş.";
+        });
+    } else {
+      titleEl.textContent = "Desteklenmeyen işlem";
+      descEl.textContent = `Bilinmeyen mod: ${mode}`;
+    }
+  </script>
+</body>
+</html>
