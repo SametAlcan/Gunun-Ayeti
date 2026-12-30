@@ -872,6 +872,7 @@
       sendPasswordResetEmail,
       verifyPasswordResetCode,
       confirmPasswordReset,
+      applyActionCode,
       signInWithPopup,
       GoogleAuthProvider,
       signOut,
@@ -981,142 +982,130 @@
       measurementId: "G-N1TT0LFDER"
     };
 
+    // Firebase e-posta bağlantıları için yönlendirme adresi
+    const ACTION_CODE_SETTINGS = {
+      url: "https://sametalcan.github.io/Gunun-Ayeti/",
+      handleCodeInApp: true
+    };
+
+    // Firebase başlatma ve yardımcı değişkenler
     const appId = typeof __app_id !== "undefined" ? __app_id : "gunun-ayeti-app";
-    let app = null;
+    let firebaseReady = false;
     let auth = null;
     let db = null;
     let googleProvider = null;
-    let firebaseReady = false;
+    const userDocRef = (uid) => doc(db, "artifacts", appId, "users", uid, "profile", "settings");
+
     try {
-      const envConfig = typeof __firebase_config !== "undefined" ? JSON.parse(__firebase_config) : null;
-      const firebaseConfig = (envConfig && envConfig.apiKey)
-        ? envConfig
-        : (MANUAL_FIREBASE_CONFIG.apiKey ? MANUAL_FIREBASE_CONFIG : null);
+      const fbApp = initializeApp(MANUAL_FIREBASE_CONFIG);
+      auth = getAuth(fbApp);
+      db = getFirestore(fbApp);
+      googleProvider = new GoogleAuthProvider();
+      firebaseReady = true;
 
-      if (firebaseConfig && firebaseConfig.apiKey) {
-        app = initializeApp(firebaseConfig);
-        auth = getAuth(app);
-        db = getFirestore(app);
-        googleProvider = new GoogleAuthProvider();
-        googleProvider.setCustomParameters({ prompt: "select_account" });
-        firebaseReady = true;
-      }
-    } catch (e) {
-      console.warn("Firebase başlatılamadı:", e);
-    }
-
-    function userDocRef(uid) {
-      return doc(db, "artifacts", appId, "users", uid, "profile", "data");
+      onAuthStateChanged(auth, async (fbUser) => {
+        if (fbUser && !state.isLocalAuth) {
+          await loadOrCreateUserProfile(fbUser);
+        }
+      });
+    } catch (err) {
+      console.warn("Firebase başlatılamadı, yerel mod aktif:", err);
+      firebaseReady = false;
     }
 
     // =========================================================================
-    // 2. 18 DİL VE HER DİLE ÖZEL ALİMLER / RESMÎ KURUMLAR
+    // 2. 18 DİL VE ALİM / MEAL LİSTELERİ
     // =========================================================================
     const LANGUAGES = [
       { code: "tr", name: "Türkçe", locale: "tr-TR" },
       { code: "en", name: "English", locale: "en-US" },
-      { code: "ar", name: "العربية (Arapça)", locale: "ar-SA" },
+      { code: "ar", name: "العربية", locale: "ar-SA" },
       { code: "de", name: "Deutsch", locale: "de-DE" },
       { code: "fr", name: "Français", locale: "fr-FR" },
       { code: "es", name: "Español", locale: "es-ES" },
       { code: "ru", name: "Русский", locale: "ru-RU" },
       { code: "id", name: "Bahasa Indonesia", locale: "id-ID" },
       { code: "ms", name: "Bahasa Melayu", locale: "ms-MY" },
-      { code: "ur", name: "اردو (Urduca)", locale: "ur-PK" },
-      { code: "fa", name: "فارسی (Farsça)", locale: "fa-IR" },
-      { code: "az", name: "Azərbaycan", locale: "az-AZ" },
+      { code: "ur", name: "اردو", locale: "ur-PK" },
+      { code: "fa", name: "فارسی", locale: "fa-IR" },
+      { code: "bn", name: "বাংলা", locale: "bn-BD" },
+      { code: "az", name: "Azərbaycan dili", locale: "az-AZ" },
       { code: "bs", name: "Bosanski", locale: "bs-BA" },
-      { code: "bn", name: "বাংলা (Bengalce)", locale: "bn-BD" },
-      { code: "hi", name: "हिन्दी (Hintçe)", locale: "hi-IN" },
-      { code: "zh", name: "中文 (Çince)", locale: "zh-CN" },
+      { code: "sq", name: "Shqip", locale: "sq-AL" },
       { code: "it", name: "Italiano", locale: "it-IT" },
-      { code: "nl", name: "Nederlands", locale: "nl-NL" }
+      { code: "nl", name: "Nederlands", locale: "nl-NL" },
+      { code: "pt", name: "Português", locale: "pt-PT" }
     ];
 
     const SCHOLARS_BY_LANG = {
       tr: [
-        { id: "tr.diyanet", name: "T.C. Diyanet İşleri Başkanlığı", approach: "Kur'an'ın lafzî ve manevî bütünlüğünü esas alan, herkes için anlaşılır, mutedil ve geleneksel tefsir birikimine dayalı resmî meal." },
-        { id: "tr.vakfi", name: "Türkiye Diyanet Vakfı", approach: "Ayetlerin bağlamını ve akıcılığını ön planda tutan, açıklayıcı ve dengeli Kur'an meali." },
-        { id: "tr.yazir", name: "Elmalılı Hamdi Yazır", approach: "Klasik tefsir usulü ile derin dil tahlillerini birleştiren 'Hak Dini Kur'an Dili' geleneğine dayalı kapsamlı ve edebî yorum." },
-        { id: "tr.ates", name: "Süleyman Ateş", approach: "Ayetleri Kur'an'ın kendi bütünlüğü, akıl ve çağdaş insanın ihtiyaçları ışığında ele alan doğrudan ve sade anlatım." },
-        { id: "tr.yildirim", name: "Suat Yıldırım", approach: "Ayetler arası münasebeti ve modern okuyucunun kolay kavrayabileceği akıcı Türkçeyi esas alan meal." },
-        { id: "tr.bulac", name: "Ali Bulaç", approach: "Kelime anlamlarını ve tarihsel bağlamı koruyarak aktaran, yalın ve kavramsal tutarlılığı yüksek meal." },
-        { id: "tr.yuksel", name: "Edip Yüksel", approach: "Kelime köklerine ve yalnızca Kur'an'ın kendi iç tutarlılığına dayalı, yalın ve sorgulayıcı çeviri." },
-        { id: "tr.ozturk", name: "Yaşar Nuri Öztürk", approach: "Kur'an'ın evrensel ahlak, akıl ve özgürlük mesajını öne çıkaran sade ve çarpıcı Türkçe anlatım." },
-        { id: "tr.golpinarli", name: "Abdülbaki Gölpınarlı", approach: "Türkçe edebî incelik ve tasavvufî duyarlılıkla kaleme alınmış, akıcı ve şiirsel meal." }
+        { id: "tr.diyanet", name: "Diyanet İşleri Başkanlığı", approach: "Türkiye Diyanet İşleri Başkanlığı'nın resmî, dengeli ve anlaşılır Kur'an meali." },
+        { id: "tr.yazir", name: "Elmalılı Hamdi Yazır", approach: "Klasik tefsir birikimini yansıtan, derinlikli ve edebî Türkçe meal." },
+        { id: "tr.ates", name: "Süleyman Ateş", approach: "Ayetlerin bütünlüğünü ve güncel anlaşılırlığını gözeten meal." },
+        { id: "tr.ozturk", name: "Yaşar Nuri Öztürk", approach: "Sade ve doğrudan anlatımı öne çıkaran Türkçe meal." },
+        { id: "tr.yildirim", name: "Suat Yıldırım", approach: "Akıcı, açıklamalı ve klasik çizgiye yakın Türkçe meal." },
+        { id: "tr.vakfi", name: "Diyanet Vakfı", approach: "Komisyon tarafından hazırlanmış, güvenilir ve açık Türkçe meal." }
       ],
       en: [
-        { id: "en.sahih", name: "Sahih International", approach: "Clear, modern, and widely respected literal English translation based on authentic classical sources." },
-        { id: "en.yusufali", name: "Abdullah Yusuf Ali", approach: "Eloquent, classic literary English rendering with deep spiritual and poetic sensitivity." },
-        { id: "en.pickthall", name: "Mohammed Marmaduke Pickthall", approach: "Faithful and dignified translation preserving the solemn rhythm of the Arabic text." },
-        { id: "en.haleem", name: "M. A. S. Abdel Haleem", approach: "Accessible contemporary English highlighting coherence and conversational clarity." },
-        { id: "en.asad", name: "Muhammad Asad", approach: "Rational, contextual translation emphasizing idioms, metaphor, and universal moral guidance." },
-        { id: "en.taqi", name: "Mufti Taqi Usmani", approach: "Precise, traditional scholarly translation grounded in classical Sunni jurisprudence and tafsir." },
-        { id: "en.hilali", name: "Hilali & Khan (King Fahd Complex)", approach: "Explanatory translation issued by the King Fahd Complex incorporating classic tafsir clarifications." }
+        { id: "en.sahih", name: "Sahih International", approach: "Clear, widely used modern English translation." },
+        { id: "en.yusufali", name: "Abdullah Yusuf Ali", approach: "Classic literary English translation with reflective tone." },
+        { id: "en.pickthall", name: "Marmaduke Pickthall", approach: "Faithful traditional English rendering." },
+        { id: "en.asad", name: "Muhammad Asad", approach: "Thoughtful translation emphasizing nuance and context." }
       ],
       ar: [
-        { id: "ar.muyassar", name: "Kral Fahd Kompleksi (Tefsirü'l-Müyesser)", approach: "تفسير ميسر وواضح للآيات القرآنية أعده نخبة من العلماء بإشراف مجمع الملك فهد." },
-        { id: "ar.jalalayn", name: "Celâleyn Tefsiri (Tafsir al-Jalalayn)", approach: "تفسير موجز ومتين يجمع بين الدقة اللغوية والبيان السريع لمراد الآيات الكريمة." }
+        { id: "ar.muyassar", name: "التفسير الميسر", approach: "Ayetlerin sade ve anlaşılır Arapça açıklaması." },
+        { id: "ar.jalalayn", name: "تفسير الجلالين", approach: "Kısa ve klasik Arapça tefsir geleneğinin temel eseri." }
       ],
       de: [
-        { id: "de.bubenheim", name: "Bubenheim & Elyas", approach: "Klare, textnahe und weit verbreitete deutsche Übersetzung des Korans." },
-        { id: "de.aburida", name: "Abu Rida", approach: "Bedeutungsgetreue deutsche Übertragung mit Fokus auf Verständlichkeit." },
-        { id: "de.khoury", name: "Adel Theodor Khoury", approach: "Sprachlich präzise und wissenschaftlich fundierte Koranübersetzung." }
+        { id: "de.bubenheim", name: "Bubenheim & Elyas", approach: "Almanca konuşulan dünyada yaygın, güvenilir çeviri." },
+        { id: "de.aburida", name: "Abu Rida Muhammad", approach: "Anlaşılır ve klasik çizgide Almanca meal." }
       ],
       fr: [
-        { id: "fr.hamidullah", name: "Muhammad Hamidullah", approach: "Traduction française de référence alliant rigueur scientifique et fidélité au texte." },
-        { id: "fr.mazigh", name: "Rashid Maash / King Fahd", approach: "Traduction claire et fluide facilitant la méditation du sens des versets." }
+        { id: "fr.hamidullah", name: "Muhammad Hamidullah", approach: "Fransızca'da en bilinen ve akademik açıdan güçlü meal." }
       ],
       es: [
-        { id: "es.cortes", name: "Julio Cortés", approach: "Traducción académica clásica al español, fiel a la estructura del árabe." },
-        { id: "es.garcia", name: "Muhammad Isa García", approach: "Traducción contemporánea, clara y accesible para el lector hispanohablante." }
+        { id: "es.cortes", name: "Julio Cortés", approach: "Açık ve yaygın kullanılan İspanyolca çeviri." },
+        { id: "es.asad", name: "Muhammad Asad (ES)", approach: "Bağlamı ve anlam inceliklerini gözeten İspanyolca çeviri." }
       ],
       ru: [
-        { id: "ru.kuliev", name: "Elmir Kuliev", approach: "Точный и широко признанный смысловой перевод Корана на русский язык." },
-        { id: "ru.abuadel", name: "Abu Adel (Ministry of Awqaf)", approach: "Ясный и пояснительный перевод, опирающийся на классические тафсиры." }
+        { id: "ru.kuliev", name: "Elmir Kuliev", approach: "Rusça'da yaygın kullanılan, açık ve akıcı çeviri." },
+        { id: "ru.krachkovsky", name: "Ignaty Krachkovsky", approach: "Klasik akademik Rusça çeviri." }
       ],
       id: [
-        { id: "id.indonesian", name: "Kementerian Agama RI (Endonezya Din İşleri)", approach: "Terjemahan resmi Kementerian Agama Republik Indonesia yang jelas dan mudah dipahami." },
-        { id: "id.muntakhab", name: "M. Quraish Shihab", approach: "Pendekatan tafsir kontekstual dan bahasa Indonesia yang indah serta menyejukkan." }
+        { id: "id.indonesian", name: "Kementerian Agama RI", approach: "Endonezya Din İşleri Bakanlığı resmî meali." }
       ],
       ms: [
-        { id: "ms.basmeih", name: "JAKIM / Abdullah Muhammad Basmeih", approach: "Terjemahan rasmi dan berwibawa dalam Bahasa Melayu yang mudah diikuti." }
+        { id: "ms.basmeih", name: "Abdullah Muhammad Basmeih", approach: "Malezya'da yaygın ve güvenilir meal." }
       ],
       ur: [
-        { id: "ur.jalandhry", name: "Fateh Muhammad Jalandhry", approach: "آسان، بامحاورہ اور مقبول عام اردو ترجمہ قرآن۔" },
-        { id: "ur.maududi", name: "Abul A'la Maududi", approach: "فہمِ قرآن اور اجتماعی رہنمائی پر مبنی واضح اردو ترجمہ۔" },
-        { id: "ur.kanzuliman", name: "Ahmed Raza Khan (Kanzul Iman)", approach: "ادبی حسن اور تعظیمِ الٰہی کے ساتھ مشہور اردو ترجمہ۔" }
+        { id: "ur.jalandhry", name: "Fateh Muhammad Jalandhry", approach: "Urduca'da en çok okunan sade ve klasik çeviri." },
+        { id: "ur.junagarhi", name: "Muhammad Junagarhi", approach: "Açık ve anlaşılır Urduca meal." }
       ],
       fa: [
-        { id: "fa.fooladvand", name: "Mohammad Mehdi Fooladvand", approach: "ترجمه‌ای دقیق، روان و وفادار به متن عربی قرآن کریم." },
-        { id: "fa.makarem", name: "Naser Makarem Shirazi", approach: "ترجمه‌ای ساده، گویا و هماهنگ با تفسیر نمونه." }
-      ],
-      az: [
-        { id: "az.mammadaliyev", name: "Vasim Məmmədəliyev & Ziya Bünyadov", approach: "Azərbaycan dilində akademik və geniş yayılmış rəsmi Quran tərcüməsi." },
-        { id: "az.musayev", name: "Əlixan Musayev", approach: "Aydın, səlis və klassik təfsirlərə əsaslanan tərcümə." }
-      ],
-      bs: [
-        { id: "bs.korkut", name: "Besim Korkut", approach: "Klasični, jezički bogat i najpoznatiji prijevod Kur'ana na bosanski jezik." },
-        { id: "bs.mlivo", name: "Mustafa Mlivo", approach: "Savremeni i jasni prijevod sa naglaskom na preciznost značenja." }
+        { id: "fa.makarem", name: "ناصر مکارم شیرازی", approach: "Akıcı ve modern Farsça çeviri." },
+        { id: "fa.ansarian", name: "حسین انصاریان", approach: "Açık ve edebî Farsça meal." }
       ],
       bn: [
-        { id: "bn.bengali", name: "Muhiuddin Khan", approach: "সহজবোধ্য ও বহুল পঠিত বাংলা অনুবাদ।" },
-        { id: "bn.hoque", name: "Islamic Foundation / Hoque", approach: "প্রামাণিক ও প্রাঞ্জল বাংলা অনুবাদ।" }
+        { id: "bn.bengali", name: "Muhiuddin Khan", approach: "Bengalce'de yaygın ve anlaşılır çeviri." }
       ],
-      hi: [
-        { id: "hi.hindi", name: "Muhammad Farooq Khan & Ahmed", approach: "सरल, स्पष्ट और विश्वसनीय हिन्दी अनुवाद।" },
-        { id: "hi.farooq", name: "Suhel Farooq Khan", approach: "प्रवाहमय और आधुनिक हिन्दी पाठकों के लिए उपयुक्त अनुवाद।" }
+      az: [
+        { id: "az.mammadaliyev", name: "Məmmədəliyev & Bünyadov", approach: "Azerbaycan Türkçesinde en bilinen klasik meal." },
+        { id: "az.musayev", name: "Əlixan Musayev", approach: "Sade ve anlaşılır Azerbaycan Türkçesi meal." }
       ],
-      zh: [
-        { id: "zh.jian", name: "Ma Jian (马坚)", approach: "忠实流畅、广受认可的经典中文古兰经译本。" },
-        { id: "zh.mazhonggang", name: "Ma Zhonggang (马仲刚)", approach: "语言清晰、通俗易懂的现代中文译本。" }
+      bs: [
+        { id: "bs.korkut", name: "Besim Korkut", approach: "Boşnakça'da klasik ve en yaygın kullanılan meal." }
+      ],
+      sq: [
+        { id: "sq.ahmeti", name: "Sherif Ahmeti", approach: "Arnavutça'da açık ve güvenilir meal." }
       ],
       it: [
-        { id: "it.piccardo", name: "Hamza Roberto Piccardo", approach: "Traduzione italiana chiara, fedele ed elegante del Sacro Corano." }
+        { id: "it.piccardo", name: "Hamza Roberto Piccardo", approach: "İtalyanca'da en yaygın kullanılan meal." }
       ],
       nl: [
-        { id: "nl.keyzer", name: "Salomo Keyzer", approach: "Klassieke Nederlandse vertaling van de Koran." },
-        { id: "nl.siregar", name: "Sofian Siregar", approach: "Duidelijke en eigentijdse Nederlandse vertaling." }
+        { id: "nl.keyzer", name: "Salomo Keyzer", approach: "Klasik Hollandaca çeviri." }
+      ],
+      pt: [
+        { id: "pt.elhayek", name: "Samir El-Hayek", approach: "Portekizce'de en bilinen ve akıcı çeviri." }
       ]
     };
 
@@ -2236,7 +2225,7 @@
         }
 
         try {
-          await sendPasswordResetEmail(auth, email);
+          await sendPasswordResetEmail(auth, email, ACTION_CODE_SETTINGS);
           showAuthMsg("Şifre sıfırlama bağlantısı e-posta adresinize gönderildi. Lütfen gelen kutunuzu ve spam/gereksiz klasörünü kontrol edin.", "success");
         } catch (err) {
           if (isFirebaseEnvError(err) || hasLocalAccount) {
@@ -2497,7 +2486,7 @@
           try {
             const cred = EmailAuthProvider.credential(fbUser.email, currPass);
             await reauthenticateWithCredential(fbUser, cred);
-            await verifyBeforeUpdateEmail(fbUser, newEmail);
+            await verifyBeforeUpdateEmail(fbUser, newEmail, ACTION_CODE_SETTINGS);
             formChangeEmail.reset();
             showAccMsg("Yeni e-posta adresinize doğrulama bağlantısı gönderildi. Lütfen gelen kutunuzu (ve spam klasörünü) kontrol edip bağlantıya tıklayın.", "success");
           } catch (err) {
@@ -2823,35 +2812,21 @@
         loadSurah(state.activeSurah);
       });
       document.getElementById("btn-font-dec").addEventListener("click", () => {
-        state.quranFontSize = Math.max(1.2, state.quranFontSize - 0.2);
+        state.quranFontSize = Math.max(1.1, state.quranFontSize - 0.2);
         loadSurah(state.activeSurah);
       });
     }
 
-    // BAŞLATMA: Site doğrudan Günün Ayeti ile misafir modunda açılır (Google/SEO uyumlu)
-    document.addEventListener("DOMContentLoaded", () => {
-      initEvents();
-      syncAppUI();
-      initFirebaseActionResetHandler();
-
-      if (firebaseReady && auth) {
-        onAuthStateChanged(auth, async (fbUser) => {
-          if (fbUser) {
-            await loadOrCreateUserProfile(fbUser);
-          }
-        });
-      }
-    });
-
-    // Firebase şifre sıfırlama linkinden (?mode=resetPassword&oobCode=...) gelindiğinde çalışır
+    // Firebase şifre sıfırlama ve e-posta değiştirme linklerinden (?mode=...&oobCode=...) gelindiğinde çalışır
     async function initFirebaseActionResetHandler() {
       const params = new URLSearchParams(window.location.search);
       const mode = params.get("mode");
       const oobCode = params.get("oobCode");
 
-      if (mode !== "resetPassword" || !oobCode) return;
+      if (!oobCode || (mode !== "resetPassword" && mode !== "verifyAndChangeEmail")) return;
 
       const backdrop = document.getElementById("fb-reset-backdrop");
+      const titleEl = backdrop.querySelector("h2");
       const subtitle = document.getElementById("fb-reset-subtitle");
       const msgBox = document.getElementById("fb-reset-message");
       const form = document.getElementById("form-fb-reset-confirm");
@@ -2869,6 +2844,7 @@
       };
 
       backdrop.classList.remove("hidden");
+      form.classList.add("hidden");
 
       cancelBtn.addEventListener("click", () => {
         cleanUrl();
@@ -2878,10 +2854,28 @@
 
       if (!firebaseReady || !auth) {
         subtitle.textContent = "Bağlantı doğrulanamadı.";
-        showFbResetMsg("Şifre sıfırlama servisi şu an kullanılamıyor. Lütfen daha sonra tekrar deneyin.");
+        showFbResetMsg("Doğrulama servisi şu an kullanılamıyor. Lütfen daha sonra tekrar deneyin.");
         return;
       }
 
+      // 1) E-posta Değiştirme / Doğrulama Ekranı
+      if (mode === "verifyAndChangeEmail") {
+        if (titleEl) titleEl.textContent = "E-posta Değişikliği";
+        subtitle.textContent = "Yeni e-posta adresiniz doğrulanıyor...";
+        try {
+          await applyActionCode(auth, oobCode);
+          subtitle.textContent = "İşlem tamamlandı.";
+          showFbResetMsg("E-posta adresiniz başarıyla güncellendi ve doğrulandı. Giriş menüsünden yeni e-posta adresinizle giriş yapabilirsiniz.", "success");
+          cancelBtn.textContent = "Giriş Menüsüne Dön";
+        } catch (err) {
+          subtitle.textContent = "Bağlantı geçersiz veya süresi dolmuş.";
+          showFbResetMsg("Bu e-posta doğrulama bağlantısının süresi dolmuş veya daha önce kullanılmış. Lütfen Hesap Ayarları > E-posta bölümünden yeniden deneyin.");
+        }
+        return;
+      }
+
+      // 2) Şifre Sıfırlama Ekranı
+      if (titleEl) titleEl.textContent = "Yeni Şifre Belirle";
       let targetEmail = "";
       try {
         targetEmail = await verifyPasswordResetCode(auth, oobCode);
@@ -2934,6 +2928,11 @@
         }
       });
     }
+
+    // Uygulamayı başlat
+    initEvents();
+    syncAppUI();
+    initFirebaseActionResetHandler();
   </script>
 </body>
 </html>
