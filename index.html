@@ -905,12 +905,13 @@
 
     // Firebase Başlatma
     const MANUAL_FIREBASE_CONFIG = {
-      apiKey: "",
-      authDomain: "",
-      projectId: "",
-      storageBucket: "",
-      messagingSenderId: "",
-      appId: ""
+      apiKey: "AIzaSyCzPIdpL7L4rWByPy54qQA9NzplP9GTuso",
+      authDomain: "gunun-ayeti1.firebaseapp.com",
+      projectId: "gunun-ayeti1",
+      storageBucket: "gunun-ayeti1.firebasestorage.app",
+      messagingSenderId: "998472578450",
+      appId: "1:998472578450:web:40d4ae15ef7669bc97fd4b",
+      measurementId: "G-N1TT0LFDER"
     };
 
     const appId = typeof __app_id !== "undefined" ? __app_id : "gunun-ayeti-app";
@@ -1978,7 +1979,6 @@
       document.getElementById("btn-google-login").addEventListener("click", async () => {
         clearAuthMsg();
         if (!firebaseReady || !auth || !googleProvider) {
-          showAuthMsg("Google ile giriş için Firebase yapılandırması gerekli. Kod içindeki MANUAL_FIREBASE_CONFIG alanına kendi Firebase bilgilerinizi ekleyin.");
           return;
         }
         try {
