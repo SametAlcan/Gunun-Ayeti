@@ -473,11 +473,15 @@
                 </div>
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-muted">Kaldığı Yer</span>
-                  <span id="profile-pop-bookmark" class="font-medium truncate max-w-[140px]">—</span>
+                  <span id="profile-pop-bookmark" class="font-medium text-right">—</span>
                 </div>
               </div>
 
-              <div class="pt-2 border-t border-theme">
+              <div class="pt-2 border-t border-theme space-y-2">
+                <button id="btn-open-account-modal"
+                  class="hidden w-full py-2 rounded-2xl surface-soft text-xs font-semibold transition hover:opacity-90">
+                  Hesap Ayarları
+                </button>
                 <button id="btn-logout"
                   class="w-full py-2 rounded-2xl bg-accent text-xs font-semibold transition hover:opacity-90">
                   Giriş Yap / Kayıt Ol
@@ -695,6 +699,104 @@
         </div>
       </div>
     </div>
+
+    <!-- HESAP YÖNETİMİ MODAL (KULLANICI ADI, ŞİFRE, HESAP SİLME) -->
+    <div id="account-backdrop" class="hidden fixed inset-0 z-[65] flex items-center justify-center p-4 bg-black/55 backdrop-blur-sm">
+      <div class="w-full max-w-md surface-card rounded-3xl p-6 sm:p-7 space-y-5 animate-verse relative">
+        <button id="btn-close-account-modal" type="button" aria-label="Kapat"
+          class="absolute top-4 right-4 p-2 rounded-xl surface-soft hover:opacity-80 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+
+        <div>
+          <h2 class="text-lg font-semibold tracking-tight">Hesap Ayarları</h2>
+          <p class="text-xs text-muted mt-0.5">Kullanıcı adınızı, şifrenizi güncelleyin veya hesabınızı silin.</p>
+        </div>
+
+        <!-- Sekmeler -->
+        <div class="grid grid-cols-3 gap-1 p-1 rounded-2xl surface-soft text-[11px] sm:text-xs font-medium">
+          <button id="acc-tab-profile" type="button" class="py-2 rounded-xl transition bg-accent">Kullanıcı Adı</button>
+          <button id="acc-tab-password" type="button" class="py-2 rounded-xl transition text-muted">Şifre</button>
+          <button id="acc-tab-delete" type="button" class="py-2 rounded-xl transition text-muted">Hesabı Sil</button>
+        </div>
+
+        <!-- Bilgi / Hata Mesajı -->
+        <div id="acc-message" class="hidden px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed"></div>
+
+        <!-- 1. Kullanıcı Adı Düzenleme -->
+        <form id="form-edit-username" class="space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1.5">Yeni Kullanıcı Adı</label>
+            <input id="edit-username-input" type="text" required minlength="3" maxlength="24"
+              class="w-full px-3.5 py-2.5 rounded-2xl surface-soft text-sm outline-none focus:ring-2 focus:ring-current/20" />
+            <p class="text-[11px] text-muted mt-1">Uygunsuz, argo veya küfürlü isimler kabul edilmez.</p>
+          </div>
+          <button type="submit"
+            class="w-full py-2.5 rounded-2xl bg-accent text-sm font-semibold hover:opacity-90 active:scale-[0.99] transition">
+            Kullanıcı Adını Güncelle
+          </button>
+        </form>
+
+        <!-- 2. Şifre Değiştirme -->
+        <form id="form-change-password" class="hidden space-y-3.5">
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1.5">Mevcut Şifre</label>
+            <input id="curr-password-input" type="password" required minlength="6" placeholder="••••••••"
+              class="w-full px-3.5 py-2.5 rounded-2xl surface-soft text-sm outline-none focus:ring-2 focus:ring-current/20" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1.5">Yeni Şifre</label>
+            <input id="new-password-input" type="password" required minlength="6" placeholder="En az 6 karakter"
+              class="w-full px-3.5 py-2.5 rounded-2xl surface-soft text-sm outline-none focus:ring-2 focus:ring-current/20" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1.5">Yeni Şifre (Tekrar)</label>
+            <input id="new-password-confirm" type="password" required minlength="6" placeholder="Yeni şifreyi tekrar girin"
+              class="w-full px-3.5 py-2.5 rounded-2xl surface-soft text-sm outline-none focus:ring-2 focus:ring-current/20" />
+          </div>
+          <button type="submit"
+            class="w-full py-2.5 rounded-2xl bg-accent text-sm font-semibold hover:opacity-90 active:scale-[0.99] transition">
+            Şifreyi Değiştir
+          </button>
+        </form>
+
+        <!-- 3. Hesabı Silme -->
+        <div id="acc-panel-delete" class="hidden space-y-4">
+          <div class="p-3.5 rounded-2xl msg-error text-xs leading-relaxed">
+            <strong>Dikkat:</strong> Hesabınızı sildiğinizde tüm kişisel ayarlarınız, okuma yer iminiz ve kayıtlı verileriniz kalıcı olarak silinir. Bu işlem geri alınamaz.
+          </div>
+
+          <div id="delete-step-initial">
+            <button id="btn-delete-start" type="button"
+              class="w-full py-2.5 rounded-2xl surface-soft text-sm font-semibold hover:opacity-90 transition"
+              style="color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, transparent);">
+              Hesabımı Sil
+            </button>
+          </div>
+
+          <div id="delete-step-confirm" class="hidden space-y-3 p-3.5 rounded-2xl surface-soft border border-theme">
+            <p class="text-xs leading-relaxed">
+              Devam etmek için onaylayın. Şifrenizle giriş yaptıysanız doğrulama için mevcut şifrenizi girin.
+            </p>
+            <input id="delete-password-input" type="password" placeholder="Mevcut şifreniz (gerekliyse)"
+              class="w-full px-3.5 py-2 rounded-xl surface-soft text-sm outline-none focus:ring-2 focus:ring-current/20" />
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-delete-cancel" type="button"
+                class="py-2 rounded-xl surface-soft text-xs font-medium hover:opacity-85 transition">
+                Vazgeç
+              </button>
+              <button id="btn-delete-confirm" type="button"
+                class="py-2 rounded-xl text-xs font-semibold text-white hover:opacity-90 transition"
+                style="background-color: var(--danger);">
+                Kalıcı Olarak Sil
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script type="module">
@@ -708,14 +810,19 @@
       GoogleAuthProvider,
       signOut,
       onAuthStateChanged,
-      updateProfile
+      updateProfile,
+      updatePassword,
+      deleteUser,
+      EmailAuthProvider,
+      reauthenticateWithCredential
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getFirestore,
       doc,
       getDoc,
       setDoc,
-      updateDoc
+      updateDoc,
+      deleteDoc
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =========================================================================
@@ -1388,14 +1495,17 @@
       document.getElementById("profile-pop-regdate").textContent = regDate;
 
       const logoutBtn = document.getElementById("btn-logout");
+      const accModalBtn = document.getElementById("btn-open-account-modal");
       if (state.isGuest) {
         logoutBtn.textContent = "Giriş Yap / Kayıt Ol";
         logoutBtn.className = "w-full py-2 rounded-2xl bg-accent text-xs font-semibold transition hover:opacity-90";
         logoutBtn.style.color = "";
+        if (accModalBtn) accModalBtn.classList.add("hidden");
       } else {
         logoutBtn.textContent = "Çıkış Yap";
         logoutBtn.className = "w-full py-2 rounded-2xl surface-soft text-xs font-semibold transition hover:opacity-90";
         logoutBtn.style.color = "var(--danger)";
+        if (accModalBtn) accModalBtn.classList.remove("hidden");
       }
 
       const warningBar = document.getElementById("guest-warning-bar");
@@ -2133,6 +2243,243 @@
         if (firebaseReady && auth) {
           try { await signOut(auth); } catch {}
         }
+        state.isGuest = true;
+        state.isLocalAuth = false;
+        state.user = null;
+        state.seed = "public-daily-verse";
+        state.lang = "tr";
+        state.scholarId = "tr.diyanet";
+        state.theme = "system";
+        state.lastBookmark = null;
+        syncAppUI();
+      });
+
+      // Hesap Yönetimi Modal (Kullanıcı Adı, Şifre, Hesap Silme)
+      const accBackdrop = document.getElementById("account-backdrop");
+      const accMsg = document.getElementById("acc-message");
+      const accTabProfile = document.getElementById("acc-tab-profile");
+      const accTabPassword = document.getElementById("acc-tab-password");
+      const accTabDelete = document.getElementById("acc-tab-delete");
+      const formEditUsername = document.getElementById("form-edit-username");
+      const formChangePassword = document.getElementById("form-change-password");
+      const accPanelDelete = document.getElementById("acc-panel-delete");
+
+      const showAccMsg = (text, type = "error") => {
+        accMsg.textContent = text;
+        accMsg.className = `px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed ${type === "success" ? "msg-success" : "msg-error"}`;
+        accMsg.classList.remove("hidden");
+      };
+      const clearAccMsg = () => accMsg.classList.add("hidden");
+
+      const switchAccTab = (tab) => {
+        clearAccMsg();
+        formEditUsername.classList.toggle("hidden", tab !== "profile");
+        formChangePassword.classList.toggle("hidden", tab !== "password");
+        accPanelDelete.classList.toggle("hidden", tab !== "delete");
+
+        [
+          [accTabProfile, "profile"],
+          [accTabPassword, "password"],
+          [accTabDelete, "delete"]
+        ].forEach(([btn, key]) => {
+          btn.className = tab === key
+            ? "py-2 rounded-xl transition bg-accent"
+            : "py-2 rounded-xl transition text-muted";
+        });
+
+        document.getElementById("delete-step-initial").classList.remove("hidden");
+        document.getElementById("delete-step-confirm").classList.add("hidden");
+        document.getElementById("delete-password-input").value = "";
+      };
+
+      const openAccModal = () => {
+        if (state.isGuest || !state.user) return;
+        profPop.classList.add("hidden");
+        document.getElementById("edit-username-input").value = state.user.username || "";
+        document.getElementById("curr-password-input").value = "";
+        document.getElementById("new-password-input").value = "";
+        document.getElementById("new-password-confirm").value = "";
+        switchAccTab("profile");
+        accBackdrop.classList.remove("hidden");
+      };
+      const closeAccModal = () => accBackdrop.classList.add("hidden");
+
+      document.getElementById("btn-open-account-modal").addEventListener("click", openAccModal);
+      document.getElementById("btn-close-account-modal").addEventListener("click", closeAccModal);
+      accBackdrop.addEventListener("click", (e) => {
+        if (e.target.id === "account-backdrop") closeAccModal();
+      });
+      accTabProfile.addEventListener("click", () => switchAccTab("profile"));
+      accTabPassword.addEventListener("click", () => switchAccTab("password"));
+      accTabDelete.addEventListener("click", () => switchAccTab("delete"));
+
+      // 1) Kullanıcı Adı Güncelleme
+      formEditUsername.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        clearAccMsg();
+        if (state.isGuest || !state.user) return;
+        const newName = document.getElementById("edit-username-input").value.trim();
+
+        if (newName.length < 3 || newName.length > 24) {
+          showAccMsg("Kullanıcı adı 3 ile 24 karakter arasında olmalıdır.");
+          return;
+        }
+        if (containsProfanity(newName)) {
+          showAccMsg("Bu kullanıcı adı uygunsuz, argo veya küfürlü ifade içeriyor. Lütfen başka bir isim seçin.");
+          return;
+        }
+
+        const oldName = state.user.username || "";
+        if (state.isLocalAuth) {
+          const users = getLocalUsers();
+          const taken = Object.values(users).some(
+            u => u.email !== state.user.email && (u.username || "").trim().toLowerCase() === newName.toLowerCase()
+          );
+          if (taken) {
+            showAccMsg("Bu kullanıcı adı başka bir hesap tarafından kullanılıyor.");
+            return;
+          }
+          updateLocalAccountData(state.user.email, { username: newName });
+        } else if (firebaseReady && auth?.currentUser) {
+          try {
+            await updateProfile(auth.currentUser, { displayName: newName });
+          } catch {}
+          if (db) {
+            try {
+              if (oldName && oldName.toLowerCase() !== newName.toLowerCase()) {
+                await deleteDoc(doc(db, "artifacts", appId, "public", "data", "usernames", oldName.toLowerCase())).catch(() => {});
+              }
+              await setDoc(doc(db, "artifacts", appId, "public", "data", "usernames", newName.toLowerCase()), {
+                username: newName,
+                email: (state.user.email || "").toLowerCase(),
+                uid: state.user.uid
+              }, { merge: true });
+            } catch {}
+          }
+          await persistUserSettings({ username: newName });
+        }
+
+        state.user.username = newName;
+        updateProfileUI();
+        showAccMsg("Kullanıcı adınız başarıyla güncellendi.", "success");
+      });
+
+      // 2) Şifre Değiştirme
+      formChangePassword.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        clearAccMsg();
+        if (state.isGuest || !state.user) return;
+        const currPass = document.getElementById("curr-password-input").value;
+        const newPass = document.getElementById("new-password-input").value;
+        const confirmPass = document.getElementById("new-password-confirm").value;
+
+        if (newPass.length < 6) {
+          showAccMsg("Yeni şifre en az 6 karakter olmalıdır.");
+          return;
+        }
+        if (newPass !== confirmPass) {
+          showAccMsg("Yeni şifreler birbiriyle eşleşmiyor.");
+          return;
+        }
+
+        if (state.isLocalAuth) {
+          const users = getLocalUsers();
+          const acc = users[(state.user.email || "").toLowerCase()];
+          if (!acc || acc.passHash !== simplePassHash(currPass)) {
+            showAccMsg("Mevcut şifreniz hatalı.");
+            return;
+          }
+          updateLocalAccountData(state.user.email, { passHash: simplePassHash(newPass) });
+          formChangePassword.reset();
+          showAccMsg("Şifreniz başarıyla değiştirildi.", "success");
+          return;
+        }
+
+        if (firebaseReady && auth?.currentUser) {
+          const userEmail = auth.currentUser.email;
+          if (!userEmail) {
+            showAccMsg("Bu hesap türünde şifre değiştirme desteklenmiyor.");
+            return;
+          }
+          try {
+            const cred = EmailAuthProvider.credential(userEmail, currPass);
+            await reauthenticateWithCredential(auth.currentUser, cred);
+            await updatePassword(auth.currentUser, newPass);
+            formChangePassword.reset();
+            showAccMsg("Şifreniz başarıyla değiştirildi.", "success");
+          } catch (err) {
+            if (err.code === "auth/wrong-password" || err.code === "auth/invalid-credential") {
+              showAccMsg("Mevcut şifreniz hatalı.");
+            } else if (err.code === "auth/weak-password") {
+              showAccMsg("Yeni şifre çok zayıf. En az 6 karakter kullanın.");
+            } else if (err.code === "auth/requires-recent-login") {
+              showAccMsg("Güvenlik için çıkış yapıp tekrar giriş yaptıktan sonra deneyin.");
+            } else {
+              showAccMsg("Şifre değiştirilemedi. Google ile giriş yaptıysanız şifre değişikliği Google hesabınızdan yapılır.");
+            }
+          }
+        }
+      });
+
+      // 3) Hesabı Silme (Çift Adımlı Onay)
+      document.getElementById("btn-delete-start").addEventListener("click", () => {
+        clearAccMsg();
+        document.getElementById("delete-step-initial").classList.add("hidden");
+        document.getElementById("delete-step-confirm").classList.remove("hidden");
+      });
+      document.getElementById("btn-delete-cancel").addEventListener("click", () => {
+        clearAccMsg();
+        document.getElementById("delete-step-confirm").classList.add("hidden");
+        document.getElementById("delete-step-initial").classList.remove("hidden");
+        document.getElementById("delete-password-input").value = "";
+      });
+      document.getElementById("btn-delete-confirm").addEventListener("click", async () => {
+        clearAccMsg();
+        if (state.isGuest || !state.user) return;
+        const passVal = document.getElementById("delete-password-input").value;
+
+        if (state.isLocalAuth) {
+          const users = getLocalUsers();
+          const key = (state.user.email || "").toLowerCase();
+          const acc = users[key];
+          if (acc && acc.passHash !== simplePassHash(passVal)) {
+            showAccMsg("Hesabı silmek için mevcut şifrenizi doğru girin.");
+            return;
+          }
+          delete users[key];
+          saveLocalUsers(users);
+        } else if (firebaseReady && auth?.currentUser) {
+          const fbUser = auth.currentUser;
+          try {
+            const usesPassword = (fbUser.providerData || []).some(p => p.providerId === "password");
+            if (usesPassword) {
+              if (!passVal) {
+                showAccMsg("Hesabı silmek için mevcut şifrenizi girin.");
+                return;
+              }
+              const cred = EmailAuthProvider.credential(fbUser.email, passVal);
+              await reauthenticateWithCredential(fbUser, cred);
+            }
+            if (db) {
+              await deleteDoc(userDocRef(fbUser.uid)).catch(() => {});
+              if (state.user.username) {
+                await deleteDoc(doc(db, "artifacts", appId, "public", "data", "usernames", state.user.username.toLowerCase())).catch(() => {});
+              }
+            }
+            await deleteUser(fbUser);
+          } catch (err) {
+            if (err.code === "auth/wrong-password" || err.code === "auth/invalid-credential") {
+              showAccMsg("Mevcut şifreniz hatalı.");
+            } else if (err.code === "auth/requires-recent-login") {
+              showAccMsg("Güvenlik nedeniyle hesabınızı silmek için çıkış yapıp tekrar giriş yapın.");
+            } else {
+              showAccMsg("Hesap silinemedi. Lütfen tekrar deneyin.");
+            }
+            return;
+          }
+        }
+
+        closeAccModal();
         state.isGuest = true;
         state.isLocalAuth = false;
         state.user = null;
