@@ -1039,73 +1039,232 @@
 
     const SCHOLARS_BY_LANG = {
       tr: [
-        { id: "tr.diyanet", name: "Diyanet İşleri Başkanlığı", approach: "Türkiye Diyanet İşleri Başkanlığı'nın resmî, dengeli ve anlaşılır Kur'an meali." },
-        { id: "tr.yazir", name: "Elmalılı Hamdi Yazır", approach: "Klasik tefsir birikimini yansıtan, derinlikli ve edebî Türkçe meal." },
-        { id: "tr.ates", name: "Süleyman Ateş", approach: "Ayetlerin bütünlüğünü ve güncel anlaşılırlığını gözeten meal." },
-        { id: "tr.ozturk", name: "Yaşar Nuri Öztürk", approach: "Sade ve doğrudan anlatımı öne çıkaran Türkçe meal." },
-        { id: "tr.yildirim", name: "Suat Yıldırım", approach: "Akıcı, açıklamalı ve klasik çizgiye yakın Türkçe meal." },
-        { id: "tr.vakfi", name: "Diyanet Vakfı", approach: "Komisyon tarafından hazırlanmış, güvenilir ve açık Türkçe meal." }
+        {
+          id: "tr.diyanet",
+          name: "Diyanet İşleri Başkanlığı",
+          approach: "Türkiye Diyanet İşleri Başkanlığı'nın resmî, dengeli ve Ehl-i Sünnet tefsir geleneğine dayanan Türkçe meali.",
+          methodNote: "Bu yaklaşımda ayet, klasik tefsir ittifakı esas alınarak sade, doğrudan ve herkesin rahatça anlayabileceği bir üslupla aktarılır."
+        },
+        {
+          id: "tr.yazir",
+          name: "Elmalılı Hamdi Yazır",
+          approach: "Hak Dini Kur'an Dili tefsiriyle tanınan Elmalılı'nın kelam, fıkıh ve edebî derinliği yüksek klasik Türkçe meali.",
+          methodNote: "Elmalılı bu ayeti yorumlarken Arapça kelimelerin ince anlam farklarına, sebeb-i nüzule (iniş sebebi) ve klasik müfessirlerin (Taberî, Râzî, Beyzâvî) görüşlerine dikkat çeker."
+        },
+        {
+          id: "tr.ates",
+          name: "Süleyman Ateş",
+          approach: "Yüce Kur'an'ın Çağdaş Tefsiri müellifinin ayet bütünlüğünü ve güncel anlaşılırlığını gözeten meali.",
+          methodNote: "Süleyman Ateş, ayeti surenin genel akışı ve Kur'an'ın diğer ayetleriyle bağlantı kurarak (Kur'an'ı Kur'an'la tefsir) ele alır ve günlük hayata yönelik mesajını öne çıkarır."
+        },
+        {
+          id: "tr.ozturk",
+          name: "Yaşar Nuri Öztürk",
+          approach: "Kelimelerin kök anlamlarına inen, sade ve doğrudan anlatımı öne çıkaran Türkçe meal.",
+          methodNote: "Bu yorumda ayetin ilk muhataplarına verdiği evrensel ve ahlaki mesaj, parantez içi açıklamalardan arındırılmış yalın bir dille vurgulanır."
+        },
+        {
+          id: "tr.yildirim",
+          name: "Suat Yıldırım",
+          approach: "Akıcı, açıklamalı ve klasik çizgiye yakın Türkçe Kur'an meali.",
+          methodNote: "Suat Yıldırım, ayetteki belagat ve hitap inceliklerini koruyarak, özellikle iman, ahlak ve kulluk boyutunu belirginleştiren dengeli bir açıklama sunar."
+        },
+        {
+          id: "tr.vakfi",
+          name: "Türkiye Diyanet Vakfı",
+          approach: "İlahiyat profesörlerinden oluşan heyet tarafından hazırlanmış, güvenilir ve açık Türkçe meal.",
+          methodNote: "Heyet çalışması olan bu mealde, ayetin lafzi anlamı ile tefsir kaynaklarının ortak görüşü arasında dengeli bir dil tercih edilir."
+        }
       ],
       en: [
-        { id: "en.sahih", name: "Sahih International", approach: "Clear, widely used modern English translation." },
-        { id: "en.yusufali", name: "Abdullah Yusuf Ali", approach: "Classic literary English translation with reflective tone." },
-        { id: "en.pickthall", name: "Marmaduke Pickthall", approach: "Faithful traditional English rendering." },
-        { id: "en.asad", name: "Muhammad Asad", approach: "Thoughtful translation emphasizing nuance and context." }
+        {
+          id: "en.sahih",
+          name: "Sahih International",
+          approach: "A widely trusted modern English translation prepared by three scholars (Umm Muhammad, Amatullah Bantley, Mary Kennedy).",
+          methodNote: "Focuses on accuracy to the Arabic text while keeping modern English clarity, relying on classical tafsirs like Ibn Kathir and Tabari."
+        },
+        {
+          id: "en.yusufali",
+          name: "Abdullah Yusuf Ali",
+          approach: "Classic literary English translation known for its poetic rhythm and reflective commentary.",
+          methodNote: "Emphasizes the spiritual depth, moral guidance, and literary beauty of the verse in light of classical Islamic scholarship."
+        },
+        {
+          id: "en.pickthall",
+          name: "Muhammad Marmaduke Pickthall",
+          approach: "Faithful traditional English rendering by a British Muslim scholar, verified by Al-Azhar scholars.",
+          methodNote: "Stays very close to the original Arabic structure and cadence, presenting the meaning with traditional reverence."
+        },
+        {
+          id: "en.asad",
+          name: "Muhammad Asad",
+          approach: "The Message of the Qur'an — thoughtful rationalist translation emphasizing linguistic nuance and historical context.",
+          methodNote: "Highlights the classical Arabic idioms, root meanings, and ethical-psychological implications of the verse for contemporary readers."
+        }
       ],
       ar: [
-        { id: "ar.muyassar", name: "التفسير الميسر", approach: "Ayetlerin sade ve anlaşılır Arapça açıklaması." },
-        { id: "ar.jalalayn", name: "تفسير الجلالين", approach: "Kısa ve klasik Arapça tefsir geleneğinin temel eseri." }
+        {
+          id: "ar.muyassar",
+          name: "التفسير الميسر (مجمع الملك فهد)",
+          approach: "شرح ميسّر وواضح لمعاني الآيات وفق منهج السلف، أعدّته نخبة من علماء التفسير.",
+          methodNote: "يركّز هذا التفسير على بيان المعنى المباشر للآية بأسلوب سهل وموجز بعيد عن الخلافات اللفظية."
+        },
+        {
+          id: "ar.jalalayn",
+          name: "تفسير الجلالين (المحلي والسيوطي)",
+          approach: "من أشهر التفاسير الكلاسيكية المختصرة التي ألّفها الإمامان جلال الدين المحلي وجلال الدين السيوطي.",
+          methodNote: "يعتني هذا التفسير بإعراب الألفاظ الغريبة وتوضيح المعاني الدقيقة بأقل عدد ممكن من الكلمات."
+        }
       ],
       de: [
-        { id: "de.bubenheim", name: "Bubenheim & Elyas", approach: "Almanca konuşulan dünyada yaygın, güvenilir çeviri." },
-        { id: "de.aburida", name: "Abu Rida Muhammad", approach: "Anlaşılır ve klasik çizgide Almanca meal." }
+        {
+          id: "de.bubenheim",
+          name: "Frank Bubenheim & Nadeem Elyas",
+          approach: "Im deutschsprachigen Raum weit verbreitete und verlässliche Qur'an-Übersetzung.",
+          methodNote: "Diese Auslegung folgt den klassischen Kommentarwerken (wie Ibn Kathir) und bemüht sich um präzise, verständliche deutsche Begriffe."
+        },
+        {
+          id: "de.aburida",
+          name: "Abu Rida Muhammad ibn Ahmad",
+          approach: "Klassisch orientierte und gut lesbare deutsche Übertragung der Bedeutungen.",
+          methodNote: "Legt besonderen Wert auf die geistige und ethische Botschaft des Verses im Zusammenhang des jeweiligen Kapitels."
+        }
       ],
       fr: [
-        { id: "fr.hamidullah", name: "Muhammad Hamidullah", approach: "Fransızca'da en bilinen ve akademik açıdan güçlü meal." }
+        {
+          id: "fr.hamidullah",
+          name: "Muhammad Hamidullah",
+          approach: "Traduction française de référence, reconnue pour sa rigueur académique et sa fidélité au texte arabe.",
+          methodNote: "S'appuie sur le contexte historique de la révélation et sur les grands exégètes classiques pour éclairer le sens du verset."
+        }
       ],
       es: [
-        { id: "es.cortes", name: "Julio Cortés", approach: "Açık ve yaygın kullanılan İspanyolca çeviri." },
-        { id: "es.asad", name: "Muhammad Asad (ES)", approach: "Bağlamı ve anlam inceliklerini gözeten İspanyolca çeviri." }
+        {
+          id: "es.cortes",
+          name: "Julio Cortés",
+          approach: "Traducción española clara y ampliamente utilizada en el mundo hispanohablante.",
+          methodNote: "Presenta el sentido directo del versículo en un español fluido, respetando el tono y la estructura original del texto coránico."
+        }
       ],
       ru: [
-        { id: "ru.kuliev", name: "Elmir Kuliev", approach: "Rusça'da yaygın kullanılan, açık ve akıcı çeviri." },
-        { id: "ru.krachkovsky", name: "Ignaty Krachkovsky", approach: "Klasik akademik Rusça çeviri." }
+        {
+          id: "ru.kuliev",
+          name: "Эльмир Кулиев",
+          approach: "Широко распространённый, точный и доступный смысловой перевод Корана на русский язык.",
+          methodNote: "Опирается на авторитетные классические тафсиры (Табари, Ибн Касир, Саади), ясно раскрывая смысл аята."
+        },
+        {
+          id: "ru.krachkovsky",
+          name: "Игнатий Крачковский",
+          approach: "Классический академический перевод русского востоковеда.",
+          methodNote: "Отличается стремлением максимально точно передать буквальную структуру и поэтику арабского оригинала."
+        }
       ],
       id: [
-        { id: "id.indonesian", name: "Kementerian Agama RI", approach: "Endonezya Din İşleri Bakanlığı resmî meali." }
+        {
+          id: "id.indonesian",
+          name: "Kementerian Agama RI",
+          approach: "Terjemahan resmi Kementerian Agama Republik Indonesia yang seimbang dan mudah dipahami.",
+          methodNote: "Menekankan pemahaman arus utama ulama tafsir agar pesan moral dan akidah ayat mudah diamalkan sehari-hari."
+        }
       ],
       ms: [
-        { id: "ms.basmeih", name: "Abdullah Muhammad Basmeih", approach: "Malezya'da yaygın ve güvenilir meal." }
+        {
+          id: "ms.basmeih",
+          name: "Abdullah Muhammad Basmeih",
+          approach: "Tafsir Pimpinan ar-Rahman yang menjadi rujukan utama di Malaysia.",
+          methodNote: "Menggabungkan ketepatan makna bahasa Arab dengan penjelasan ringkas yang mesra pembaca Melayu."
+        }
       ],
       ur: [
-        { id: "ur.jalandhry", name: "Fateh Muhammad Jalandhry", approach: "Urduca'da en çok okunan sade ve klasik çeviri." },
-        { id: "ur.junagarhi", name: "Muhammad Junagarhi", approach: "Açık ve anlaşılır Urduca meal." }
+        {
+          id: "ur.jalandhry",
+          name: "مولانا فتح محمد جالندھری",
+          approach: "اردو زبان کا سب سے زیادہ پڑھا جانے والا، سادہ اور مستند ترجمہ قرآن۔",
+          methodNote: "اس ترجمہ میں آیت کا بنیادی مفہوم عام فہم اور رواں اردو میں پیش کیا گیا ہے۔"
+        },
+        {
+          id: "ur.junagarhi",
+          name: "مولانا محمد جوناگڑھی",
+          approach: "واضح اور سلف کے منہج کے قریب اردو ترجمہ قرآن۔",
+          methodNote: "اس انداز میں الفاظ کی سادگی اور شرعی اصطلاحات کی درستگی پر خاص توجہ دی جاتی ہے۔"
+        }
       ],
       fa: [
-        { id: "fa.makarem", name: "ناصر مکارم شیرازی", approach: "Akıcı ve modern Farsça çeviri." },
-        { id: "fa.ansarian", name: "حسین انصاریان", approach: "Açık ve edebî Farsça meal." }
+        {
+          id: "fa.makarem",
+          name: "آیت‌الله ناصر مکارم شیرازی",
+          approach: "ترجمه‌ای روان، روشن و برگرفته از تفسیر نمونه با زبان فارسی معاصر.",
+          methodNote: "در این رویکرد، پیام اصلی آیه و ارتباط آن با مسائل اخلاقی و اجتماعی انسان امروز برجسته می‌شود."
+        },
+        {
+          id: "fa.ansarian",
+          name: "استاد حسین انصاریان",
+          approach: "ترجمه‌ای ادبی، دقیق و سرشار از لطافت معنوی به زبان فارسی.",
+          methodNote: "این شرح بر بُعد عرفانی، تربیتی و دقت در ظرافت‌های ادبی متن قرآن تأکید دارد."
+        }
       ],
       bn: [
-        { id: "bn.bengali", name: "Muhiuddin Khan", approach: "Bengalce'de yaygın ve anlaşılır çeviri." }
+        {
+          id: "bn.bengali",
+          name: "মুহিউদ্দীন খান",
+          approach: "বাংলা ভাষায় বহুল পঠিত ও নির্ভরযোগ্য অনুবাদ ও তাফসীর (মাআরেফুল কোরআন ভিত্তিক)।",
+          methodNote: "এই ব্যাখ্যায় আয়াতটির শাব্দিক ও ভাবগত অর্থ সহজ বাংলায় তুলে ধরা হয়েছে।"
+        }
       ],
       az: [
-        { id: "az.mammadaliyev", name: "Məmmədəliyev & Bünyadov", approach: "Azerbaycan Türkçesinde en bilinen klasik meal." },
-        { id: "az.musayev", name: "Əlixan Musayev", approach: "Sade ve anlaşılır Azerbaycan Türkçesi meal." }
+        {
+          id: "az.mammadaliyev",
+          name: "Vasim Məmmədəliyev & Ziya Bünyadov",
+          approach: "Azərbaycan dilində ən məşhur, elmi və klassik Qurani-Kərim tərcüməsi.",
+          methodNote: "Ayetin mənasını klassik təfsir ənənəsinə və ədəbi Azərbaycan dilinin incəliklərinə uyğun şərh edir."
+        },
+        {
+          id: "az.musayev",
+          name: "Əlixan Musayev",
+          approach: "Sadə, aydın və oxunaqlı Azərbaycan dili tərcüməsi.",
+          methodNote: "Əsas diqqət ayənin birbaşa mənasının müasir oxucu üçün asan başa düşülməsinə yönəldilir."
+        }
       ],
       bs: [
-        { id: "bs.korkut", name: "Besim Korkut", approach: "Boşnakça'da klasik ve en yaygın kullanılan meal." }
+        {
+          id: "bs.korkut",
+          name: "Besim Korkut",
+          approach: "Klasični i najpoznatiji prijevod Kur'ana na bosanski jezik.",
+          methodNote: "Spaja vjernost izvornom arapskom tekstu sa ljepotom i jasnoćom bosanskog jezika."
+        }
       ],
       sq: [
-        { id: "sq.ahmeti", name: "Sherif Ahmeti", approach: "Arnavutça'da açık ve güvenilir meal." }
+        {
+          id: "sq.ahmeti",
+          name: "Sherif Ahmeti",
+          approach: "Përkthim i qartë, i besueshëm dhe gjerësisht i përdorur në gjuhën shqipe.",
+          methodNote: "Përqendrohet në përcjelljen e saktë të kuptimit burimor të ajetit sipas komentuesve klasikë."
+        }
       ],
       it: [
-        { id: "it.piccardo", name: "Hamza Roberto Piccardo", approach: "İtalyanca'da en yaygın kullanılan meal." }
+        {
+          id: "it.piccardo",
+          name: "Hamza Roberto Piccardo",
+          approach: "La traduzione italiana più diffusa e riconosciuta del Sacro Corano.",
+          methodNote: "Cerca un equilibrio tra la fedeltà letterale al testo arabo e la chiarezza espositiva nella lingua italiana."
+        }
       ],
       nl: [
-        { id: "nl.keyzer", name: "Salomo Keyzer", approach: "Klasik Hollandaca çeviri." }
+        {
+          id: "nl.keyzer",
+          name: "Salomo Keyzer",
+          approach: "Klassieke Nederlandse vertaling uit de academische traditie.",
+          methodNote: "Legt de nadruk op de letterlijke structuur en historische betekenis van het vers."
+        }
       ],
       pt: [
-        { id: "pt.elhayek", name: "Samir El-Hayek", approach: "Portekizce'de en bilinen ve akıcı çeviri." }
+        {
+          id: "pt.elhayek",
+          name: "Samir El-Hayek",
+          approach: "A tradução mais conhecida e fluida do Alcorão em língua portuguesa.",
+          methodNote: "Busca transmitir a essência espiritual e moral do versículo com clareza para o leitor contemporâneo."
+        }
       ]
     };
 
@@ -1779,15 +1938,24 @@
       const refMobile = document.getElementById("tafsir-ref-mobile");
       if (refMobile) refMobile.textContent = v.ref;
 
+      const currentTranslationText =
+        document.getElementById("verse-translation")?.textContent ||
+        (state.lang === "tr" ? v.tr : v.en);
+
       let html = "";
       if (state.tafsirTab === "scholar") {
         html = `
-          <div class="p-4 rounded-2xl surface-soft space-y-2.5">
-            <div class="text-xs font-semibold uppercase tracking-wider">${scholar.name}</div>
+          <div class="p-4 rounded-2xl surface-soft space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-semibold uppercase tracking-wider">${scholar.name}</div>
+              <span class="px-2 py-0.5 rounded-full bg-accent-soft text-[10px] font-medium">${getCurrentLang().name}</span>
+            </div>
             <p class="text-xs leading-relaxed text-muted">${scholar.approach}</p>
-            <div class="pt-2.5 border-t border-theme">
-              <div class="text-[11px] font-semibold mb-1">${getT("scholarEvalTitle")}</div>
-              <p class="leading-relaxed text-sm">${v.context}</p>
+            <div class="pt-2.5 border-t border-theme space-y-1.5">
+              <div class="text-[11px] font-semibold">${getT("scholarEvalTitle")}</div>
+              <p class="text-xs leading-relaxed italic text-primary">"${currentTranslationText}"</p>
+              <p class="leading-relaxed text-sm pt-1">${scholar.methodNote}</p>
+              ${state.lang === "tr" ? `<p class="text-xs leading-relaxed text-muted pt-1"><strong>Ayet Bağlamı:</strong> ${v.context}</p>` : ""}
             </div>
           </div>
           <p class="text-[11px] text-muted px-1">${getT("scholarHintUpdate")}</p>`;
@@ -1798,12 +1966,14 @@
               ${getT("aiBadge")}
             </div>
             <p class="leading-relaxed text-sm">
-              <strong>${v.ref}</strong> — "${v.tr}"
+              <strong>${v.ref}</strong> — "${currentTranslationText}"
             </p>
             <div class="pt-2.5 border-t border-theme space-y-1.5">
               <div class="text-[11px] font-semibold">${getT("aiLifeTitle")}</div>
               <p class="text-xs leading-relaxed text-muted">
-                Bugün bu ayetin ışığında özellikle <strong>${v.keyWord}</strong> kavramını tefekkür ederek; olaylara aceleyle değil, sabır, farkındalık ve güzel bir niyetle yaklaşmayı deneyebilirsin.
+                ${state.lang === "tr"
+                  ? `Bugün bu ayetin ışığında özellikle <strong>${v.keyWord}</strong> kavramını tefekkür ederek; olaylara aceleyle değil, sabır, farkındalık ve güzel bir niyetle yaklaşmayı deneyebilirsin.`
+                  : `Reflect on <strong>${v.keyWord}</strong> today in light of <strong>${v.ref}</strong>, approaching challenges with patience, clarity, and sincere intention.`}
               </p>
             </div>
           </div>`;
