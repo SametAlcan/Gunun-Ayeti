@@ -202,6 +202,16 @@
       margin-right: -0.5rem;
       border: 1px solid var(--border);
     }
+
+    /* Sesli okunan aktif ayet vurgulama */
+    .playing-ayah {
+      border-radius: 1rem;
+      padding: 1rem;
+      margin-left: -0.5rem;
+      margin-right: -0.5rem;
+      border: 1px solid var(--accent);
+      background-color: color-mix(in srgb, var(--accent) 6%, transparent);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -211,7 +221,6 @@
        ===================================================================== -->
   <div id="auth-screen" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 overflow-y-auto bg-black/55 backdrop-blur-sm">
     <div class="w-full max-w-md surface-card rounded-3xl p-6 sm:p-8 space-y-6 animate-verse relative">
-      <!-- Kapatma Butonu (Misafir olarak devam et) -->
       <button id="btn-close-auth" type="button" aria-label="Kapat"
         class="absolute top-4 right-4 p-2 rounded-xl surface-soft hover:opacity-80 transition">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -219,7 +228,6 @@
         </svg>
       </button>
 
-      <!-- Başlık & SVG Logo -->
       <div class="text-center space-y-1.5">
         <div class="w-12 h-12 mx-auto rounded-2xl bg-accent-soft flex items-center justify-center mb-3">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -230,16 +238,13 @@
         <p class="text-xs text-muted">Kişiselleştirilmiş ayetler, tefsir ve Kur'an okuma takibi</p>
       </div>
 
-      <!-- Sekmeler (Giriş Yap / Kayıt Ol) -->
       <div id="auth-tabs" class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl surface-soft">
         <button id="tab-btn-login" type="button" class="py-2 rounded-xl text-xs sm:text-sm font-medium transition bg-accent">Giriş Yap</button>
         <button id="tab-btn-register" type="button" class="py-2 rounded-xl text-xs sm:text-sm font-medium transition text-muted">Kayıt Ol</button>
       </div>
 
-      <!-- Bilgi / Hata Mesaj Kutusu -->
       <div id="auth-message" class="hidden px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed"></div>
 
-      <!-- GİRİŞ FORMU -->
       <form id="form-login" class="space-y-4">
         <div>
           <label class="block text-xs font-medium text-muted mb-1.5">E-posta veya Kullanıcı Adı</label>
@@ -262,7 +267,6 @@
         </button>
       </form>
 
-      <!-- KAYIT FORMU -->
       <form id="form-register" class="hidden space-y-4">
         <div>
           <label class="block text-xs font-medium text-muted mb-1.5">Kullanıcı Adı</label>
@@ -286,7 +290,6 @@
         </button>
       </form>
 
-      <!-- ŞİFREMİ UNUTTUM FORMU -->
       <form id="form-reset" class="hidden space-y-4">
         <div class="text-xs text-muted leading-relaxed">
           Kayıtlı e-posta adresinizi girin. Şifrenizi sıfırlamanız için size güvenli bir bağlantı göndereceğiz.
@@ -301,7 +304,6 @@
           Sıfırlama Bağlantısı Gönder
         </button>
 
-        <!-- Önizleme / Yerel Mod Şifre Sıfırlama Bağlantısı -->
         <div id="reset-preview-link-box" class="hidden p-3.5 rounded-2xl surface-soft space-y-2 border border-theme">
           <div class="text-[11px] text-muted leading-relaxed">
             Bu önizleme ortamında gerçek e-posta sunucusu yayınlandıktan sonra aktif olur. Şifrenizi şimdi sıfırlamak için aşağıdaki bağlantıyı kullanabilirsiniz:
@@ -312,7 +314,6 @@
           </button>
         </div>
 
-        <!-- Yeni Şifre Belirleme Alanı (Önizleme / Yerel Mod) -->
         <div id="reset-new-pass-box" class="hidden p-3.5 rounded-2xl surface-soft space-y-3 border border-theme">
           <div class="text-xs font-semibold">Yeni Şifre Belirle</div>
           <div>
@@ -337,7 +338,6 @@
         </button>
       </form>
 
-      <!-- Ayırıcı & Google / Misafir Devam Et -->
       <div class="pt-4 border-t border-theme space-y-2.5">
         <button id="btn-google-login" type="button"
           class="w-full py-2.5 rounded-2xl surface-soft text-sm font-medium hover:opacity-90 active:scale-[0.99] transition flex items-center justify-center gap-2.5">
@@ -365,7 +365,7 @@
   </div>
 
   <!-- =====================================================================
-       ANA UYGULAMA (HER ZAMAN DOĞRUDAN AÇIK - SEO & MİSAFİR DOSTU)
+       ANA UYGULAMA
        ===================================================================== -->
   <div id="app-shell" class="min-h-screen flex flex-col">
 
@@ -384,7 +384,6 @@
             <span class="hidden md:inline" data-i18n="settings">Ayarlar</span>
           </button>
 
-          <!-- Alim ve AI'ın Yorumu açma butonu -->
           <button id="btn-open-tafsir-mobile" title="Alim ve AI'ın Yorumu" aria-label="Alim ve AI'ın Yorumu"
             class="p-2 sm:px-3.5 sm:py-2 rounded-2xl surface-soft active:scale-95 transition flex items-center gap-2 text-sm font-medium shrink-0">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -394,7 +393,7 @@
           </button>
         </div>
 
-        <!-- Orta: Kompakt Takvim (Her zaman tam üst ortada) -->
+        <!-- Orta: Kompakt Takvim -->
         <div class="relative flex flex-col items-center justify-self-center">
           <button id="btn-toggle-calendar"
             class="min-w-[140px] sm:min-w-[230px] md:min-w-[268px] px-3 sm:px-6 md:px-8 py-1.5 sm:py-2 rounded-2xl surface-soft active:scale-[0.98] transition flex items-center justify-center gap-1.5 sm:gap-3">
@@ -410,7 +409,6 @@
             </svg>
           </button>
 
-          <!-- Açılır Mini Aylık Takvim -->
           <div id="calendar-popover"
             class="hidden absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[290px] sm:w-[328px] rounded-3xl surface-card p-4 z-50">
             <div class="flex items-center justify-between mb-3">
@@ -437,7 +435,7 @@
           </div>
         </div>
 
-        <!-- Sağ Üst: Kur'an-ı Kerim (Biraz Solda) + Profil Simgesi (En Sağda) -->
+        <!-- Sağ Üst: Kur'an-ı Kerim + Profil Simgesi -->
         <div class="flex items-center gap-1.5 sm:gap-2.5 justify-self-end">
           <button id="btn-open-quran" title="Kur'an-ı Kerim Oku" aria-label="Kur'an-ı Kerim Oku"
             class="p-2 sm:px-3.5 sm:py-2 rounded-2xl bg-accent hover:opacity-90 active:scale-95 transition flex items-center gap-2 text-sm font-medium shrink-0">
@@ -447,7 +445,6 @@
             <span class="hidden md:inline" data-i18n="quranReader">Kur'an-ı Kerim</span>
           </button>
 
-          <!-- Profil Butonu & Açılır Menü -->
           <div class="relative shrink-0">
             <button id="btn-toggle-profile" title="Profil / Giriş Yap" aria-label="Profil"
               class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl surface-soft active:scale-95 transition flex items-center justify-center font-semibold text-sm">
@@ -493,7 +490,7 @@
       </div>
     </header>
 
-    <!-- MİSAFİR MODU UYARI ÇUBUĞU (SADECE GİRİŞ YAPILMAMIŞSA GÖRÜNÜR) -->
+    <!-- MİSAFİR MODU UYARI ÇUBUĞU -->
     <div id="guest-warning-bar" class="w-full border-b border-theme" style="background-color: var(--surface);">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xs text-center">
         <span class="inline-flex items-center gap-1.5 text-muted">
@@ -509,10 +506,8 @@
       </div>
     </div>
 
-    <!-- ANA İÇERİK ALANI (HER EKRANDA TAM ORTADA) -->
+    <!-- ANA İÇERİK ALANI -->
     <main class="flex-1 w-full px-4 sm:px-6 py-6 sm:py-10 flex flex-col items-center justify-center">
-
-      <!-- ORTA ALAN: KUTUSUZ, ÇERÇEVESİZ, SADE GÜNÜN AYETİ -->
       <section class="w-full flex flex-col items-center justify-center text-center">
         <div id="verse-area" class="no-select w-full max-w-2xl px-2 sm:px-6 py-4">
           <div id="verse-stage" class="animate-verse space-y-7 sm:space-y-9">
@@ -521,6 +516,18 @@
             </div>
 
             <p id="verse-arabic" class="font-arabic text-3xl sm:text-4xl md:text-[3rem] leading-[2] sm:leading-[2.1] text-primary"></p>
+
+            <!-- SADECE ARAPÇA SESLİ OKUMA BUTONU -->
+            <div class="flex flex-col items-center gap-2">
+              <button id="btn-play-daily-verse" type="button"
+                class="px-4 py-2 rounded-2xl surface-soft active:scale-95 transition inline-flex items-center gap-2 text-xs sm:text-sm font-medium">
+                <svg id="daily-play-icon" class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z"/>
+                </svg>
+                <span id="daily-play-label">Arapça Dinle</span>
+              </button>
+              <span id="daily-reciter-hint" class="text-[11px] text-muted"></span>
+            </div>
 
             <div class="flex items-center justify-center">
               <span class="w-12 h-px" style="background-color: var(--border);"></span>
@@ -603,6 +610,14 @@
         </div>
 
         <div>
+          <label for="select-reciter" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-2">
+            Hafız (Arapça Kıraat)
+          </label>
+          <select id="select-reciter" class="w-full px-3.5 py-2.5 rounded-2xl surface-soft text-sm font-medium outline-none"></select>
+          <p class="text-[11px] text-muted mt-1.5">Sadece Arapça okunuş için hafız seçimi.</p>
+        </div>
+
+        <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-2.5" data-i18n="themeLabel">
             Tema
           </label>
@@ -636,7 +651,7 @@
     <div id="quran-backdrop" class="drawer-backdrop fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5">
       <div id="quran-modal" class="modal-scale surface-card w-full max-w-6xl h-[92vh] sm:h-[88vh] rounded-3xl overflow-hidden flex flex-col">
         <!-- Üst Bar -->
-        <div class="px-4 sm:px-6 py-3.5 border-b border-theme flex items-center justify-between gap-3">
+        <div class="px-4 sm:px-6 py-3.5 border-b border-theme flex items-center justify-between gap-2 sm:gap-3">
           <div class="flex items-center gap-2.5 min-w-0">
             <button id="btn-quran-back" class="md:hidden hidden p-2 rounded-xl surface-soft" aria-label="Sure Listesi">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -653,11 +668,17 @@
           </div>
 
           <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btn-toggle-auto-play" class="px-2.5 py-1.5 rounded-xl bg-accent-soft text-[11px] sm:text-xs font-medium transition whitespace-nowrap" title="Otomatik Sonraki Ayet (Arapça)">
+              Oto İlerle: Açık
+            </button>
+            <button id="btn-stop-quran-audio" class="hidden px-2.5 py-1.5 rounded-xl surface-soft text-[11px] sm:text-xs font-medium transition" title="Kıraati Durdur">
+              Durdur
+            </button>
             <button id="btn-toggle-ar" class="px-2.5 py-1.5 rounded-xl bg-accent-soft text-xs font-medium transition" title="Arapça Göster/Gizle">عربي</button>
             <button id="btn-toggle-tr" class="px-2.5 py-1.5 rounded-xl bg-accent-soft text-xs font-medium transition" title="Meal Göster/Gizle">Meal</button>
-            <button id="btn-font-dec" class="w-8 h-8 rounded-xl surface-soft text-xs font-bold" title="Yazıyı Küçült">A-</button>
-            <button id="btn-font-inc" class="w-8 h-8 rounded-xl surface-soft text-xs font-bold" title="Yazıyı Büyüt">A+</button>
-            <button id="btn-close-quran" class="p-2 rounded-xl surface-soft ml-1" aria-label="Kapat">
+            <button id="btn-font-dec" class="w-8 h-8 rounded-xl surface-soft text-xs font-bold hidden sm:inline-flex items-center justify-center" title="Yazıyı Küçült">A-</button>
+            <button id="btn-font-inc" class="w-8 h-8 rounded-xl surface-soft text-xs font-bold hidden sm:inline-flex items-center justify-center" title="Yazıyı Büyüt">A+</button>
+            <button id="btn-close-quran" class="p-2 rounded-xl surface-soft ml-0.5" aria-label="Kapat">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
@@ -673,9 +694,12 @@
             </svg>
             <span id="quran-bookmark-text" class="font-medium">Henüz kaldığınız bir ayet işaretlenmedi.</span>
           </div>
-          <button id="btn-resume-bookmark" class="hidden px-3 py-1 rounded-xl bg-accent text-xs font-semibold hover:opacity-90 transition">
-            Devam Et
-          </button>
+          <div class="flex items-center gap-2">
+            <span id="quran-audio-status" class="hidden text-[11px] text-muted"></span>
+            <button id="btn-resume-bookmark" class="hidden px-3 py-1 rounded-xl bg-accent text-xs font-semibold hover:opacity-90 transition">
+              Devam Et
+            </button>
+          </div>
         </div>
 
         <!-- Gövde -->
@@ -700,7 +724,7 @@
       </div>
     </div>
 
-    <!-- HESAP YÖNETİMİ MODAL (KULLANICI ADI, ŞİFRE DEĞİŞTİRME, HESAP SİLME) -->
+    <!-- HESAP YÖNETİMİ MODAL -->
     <div id="account-backdrop" class="hidden fixed inset-0 z-[65] flex items-center justify-center p-4 overflow-y-auto bg-black/55 backdrop-blur-sm">
       <div class="w-full max-w-md surface-card rounded-3xl p-6 sm:p-8 space-y-5 animate-verse relative">
         <button id="btn-close-account-modal" type="button" aria-label="Kapat"
@@ -715,7 +739,6 @@
           <p class="text-xs text-muted mt-0.5">Kullanıcı adınızı, şifrenizi veya hesap durumunuzu yönetin.</p>
         </div>
 
-        <!-- Sekmeler -->
         <div class="grid grid-cols-4 gap-1 p-1 rounded-2xl surface-soft text-[11px] sm:text-xs font-medium">
           <button id="acc-tab-profile" type="button" class="py-2 rounded-xl transition bg-accent">Profil</button>
           <button id="acc-tab-email" type="button" class="py-2 rounded-xl transition text-muted">E-posta</button>
@@ -723,10 +746,8 @@
           <button id="acc-tab-delete" type="button" class="py-2 rounded-xl transition text-muted">Hesabı Sil</button>
         </div>
 
-        <!-- Bilgi / Hata Mesaj Kutusu -->
         <div id="acc-message" class="hidden px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed"></div>
 
-        <!-- 1) Kullanıcı Adı Düzenleme -->
         <form id="form-edit-username" class="space-y-4">
           <div>
             <label for="edit-username-input" class="block text-xs font-medium text-muted mb-1.5">Kullanıcı Adı</label>
@@ -740,7 +761,6 @@
           </button>
         </form>
 
-        <!-- 1.5) E-posta Değiştirme -->
         <form id="form-change-email" class="hidden space-y-4">
           <div>
             <label class="block text-xs font-medium text-muted mb-1.5">Mevcut E-posta</label>
@@ -765,7 +785,6 @@
           </button>
         </form>
 
-        <!-- 2) Şifre Değiştirme -->
         <form id="form-change-password" class="hidden space-y-4">
           <div>
             <label for="curr-password-input" class="block text-xs font-medium text-muted mb-1.5">Mevcut Şifre</label>
@@ -788,7 +807,6 @@
           </button>
         </form>
 
-        <!-- 3) Hesabı Silme (Çift Adımlı Onay) -->
         <div id="acc-panel-delete" class="hidden space-y-4">
           <div id="delete-step-initial" class="space-y-4">
             <div class="p-3.5 rounded-2xl msg-error text-xs leading-relaxed">
@@ -823,7 +841,7 @@
       </div>
     </div>
 
-    <!-- FİREBASE ÖZEL ŞİFRE SIFIRLAMA EKRANI (?mode=resetPassword&oobCode=...) -->
+    <!-- FİREBASE ÖZEL ŞİFRE SIFIRLAMA EKRANI -->
     <div id="fb-reset-backdrop" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
       <div class="w-full max-w-md surface-card rounded-3xl p-6 sm:p-8 space-y-5 animate-verse relative">
         <div class="text-center space-y-1.5">
@@ -863,6 +881,9 @@
     </div>
   </div>
 
+  <!-- Gizli Tekil Ses Oynatıcısı (Sadece Arapça Kıraat) -->
+  <audio id="quran-audio-player" preload="none"></audio>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
@@ -895,7 +916,7 @@
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =========================================================================
-    // 1. KÜFÜR VE ARGO FİLTRESİ (TR + EN + Kısaltma, Leetspeak & Sayı Temizleme)
+    // 1. KÜFÜR VE ARGO FİLTRESİ
     // =========================================================================
     const ABBR_TOKENS = [
       "aq","amk","mk","mq","amq","sg","sgt","oc","pic","skm","sktr","skr","slk",
@@ -942,12 +963,9 @@
     function containsProfanity(raw) {
       if (!raw) return false;
       const normalized = foldAndLeet(raw);
-
       const tokenized = normalized.replace(/[^a-z0-9]+/g, " ").trim();
       const rawTokens = tokenized ? tokenized.split(/\s+/) : [];
-      const letterTokens = rawTokens
-        .map(t => t.replace(/[^a-z]/g, ""))
-        .filter(Boolean);
+      const letterTokens = rawTokens.map(t => t.replace(/[^a-z]/g, "")).filter(Boolean);
 
       for (const tok of letterTokens) {
         const col = collapseRepeats(tok);
@@ -956,19 +974,16 @@
 
       const stripped = normalized.replace(/[^a-z]/g, "");
       const collapsed = collapseRepeats(stripped);
-
       if (ABBR_TOKENS.includes(stripped) || ABBR_TOKENS.includes(collapsed)) return true;
       for (const abbr of ABBR_TOKENS) {
         if (abbr.length >= 2 && (stripped === abbr || collapsed === abbr)) return true;
         if (abbr.length >= 3 && (stripped.startsWith(abbr) || stripped.endsWith(abbr))) return true;
       }
-
       for (const root of ROOT_SUBSTRINGS) {
         const rFold = foldAndLeet(root).replace(/[^a-z]/g, "");
         const rCol = collapseRepeats(rFold);
         if (stripped.includes(rFold) || collapsed.includes(rCol)) return true;
       }
-
       return false;
     }
 
@@ -983,16 +998,15 @@
       measurementId: "G-N1TT0LFDER"
     };
 
-    // Firebase e-posta bağlantıları için yönlendirme adresi
     const ACTION_CODE_SETTINGS = {
       url: "https://sametalcan.github.io/Gunun-Ayeti/",
       handleCodeInApp: true
     };
 
-    // Firebase başlatma ve yardımcı değişkenler
     const appId = typeof __app_id !== "undefined" ? __app_id : "gunun-ayeti-app";
     const apiCache = new Map();
     const surahCache = new Map();
+    const audioUrlCache = new Map();
     let activeFetchId = 0;
     let activeSurahFetchId = 0;
     let firebaseReady = false;
@@ -1012,8 +1026,6 @@
         if (fbUser && !state.isLocalAuth) {
           const isGoogle = (fbUser.providerData || []).some(p => p.providerId === "google.com");
           if (isGoogle) {
-            // Google hesapları Firebase Auth'da emailVerified=true gelir.
-            // Uygulama içi appEmailVerified onayını Firestore'dan kontrol etmeden içeri alma.
             if (!db) return;
             try {
               const snap = await getDoc(userDocRef(fbUser.uid));
@@ -1034,8 +1046,16 @@
     }
 
     // =========================================================================
-    // 2. 18 DİL VE ALİM / MEAL LİSTELERİ
+    // 2. DİLLER, ALİMLER VE HAFIZLAR (SADECE ARAPÇA KIRAAT)
     // =========================================================================
+    const RECITERS = [
+      { id: "ar.alafasy", name: "Mişari Raşid el-Afasi" },
+      { id: "ar.husary", name: "Mahmud Halil el-Husari" },
+      { id: "ar.abdurrahmaansudais", name: "Abdurrahman es-Südeys" },
+      { id: "ar.abdulsamad", name: "Abdussamed" },
+      { id: "ar.minshawi", name: "Muhammed Sıddık el-Minşavi" }
+    ];
+
     const LANGUAGES = [
       { code: "tr", name: "Türkçe", locale: "tr-TR" },
       { code: "en", name: "English", locale: "en-US" },
@@ -1423,7 +1443,7 @@
     };
 
     // =========================================================================
-    // 5. DURUM YÖNETİMİ (BELLEK + FİRESTORE)
+    // 5. DURUM YÖNETİMİ
     // =========================================================================
     function formatYMD(d) {
       const y = d.getFullYear();
@@ -1453,6 +1473,7 @@
       seed: "public-daily-verse",
       lang: "tr",
       scholarId: "tr.diyanet",
+      reciterId: "ar.alafasy",
       theme: "system",
       selectedDate: new Date(),
       calViewDate: new Date(),
@@ -1462,7 +1483,9 @@
       showAr: true,
       showTr: true,
       activeSurah: 1,
-      lastBookmark: null
+      lastBookmark: null,
+      autoPlayNext: true,
+      playingContext: null // { mode: 'daily' | 'quran', surah, ayah }
     };
 
     function getCurrentLang() {
@@ -1474,6 +1497,9 @@
     function getCurrentScholar() {
       const list = getScholarsForLang(state.lang);
       return list.find(s => s.id === state.scholarId) || list[0];
+    }
+    function getCurrentReciter() {
+      return RECITERS.find(r => r.id === state.reciterId) || RECITERS[0];
     }
     function getT(key) {
       const pack = UI_STRINGS[state.lang] || (state.lang === "tr" ? UI_STRINGS.tr : UI_STRINGS.en);
@@ -1534,24 +1560,159 @@
     }
 
     // =========================================================================
-    // 5.1 YEREL HESAP YEDEK SİSTEMİ
+    // 5.1 SESLİ OKUMA / KIRAAT MOTORU (SADECE ARAPÇA)
+    // =========================================================================
+    const audioEl = document.getElementById("quran-audio-player");
+
+    function updateAudioButtonsUI() {
+      const dailyBtn = document.getElementById("btn-play-daily-verse");
+      const dailyIcon = document.getElementById("daily-play-icon");
+      const dailyLabel = document.getElementById("daily-play-label");
+      const dailyHint = document.getElementById("daily-reciter-hint");
+      const reciter = getCurrentReciter();
+      const v = VERSES[state.verseIndex];
+
+      if (dailyHint) dailyHint.textContent = `${reciter.name} • Sadece Arapça`;
+
+      const isDailyPlaying =
+        state.playingContext &&
+        state.playingContext.mode === "daily" &&
+        state.playingContext.surah === v.surah &&
+        state.playingContext.ayah === v.ayah;
+
+      if (dailyBtn && dailyIcon && dailyLabel) {
+        if (isDailyPlaying) {
+          dailyBtn.className = "px-4 py-2 rounded-2xl bg-accent active:scale-95 transition inline-flex items-center gap-2 text-xs sm:text-sm font-medium";
+          dailyIcon.innerHTML = `<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>`;
+          dailyLabel.textContent = "Durdur";
+        } else {
+          dailyBtn.className = "px-4 py-2 rounded-2xl surface-soft active:scale-95 transition inline-flex items-center gap-2 text-xs sm:text-sm font-medium";
+          dailyIcon.innerHTML = `<path d="M8 5v14l11-7z"/>`;
+          dailyLabel.textContent = "Arapça Dinle";
+        }
+      }
+
+      const stopQuranBtn = document.getElementById("btn-stop-quran-audio");
+      const audioStatus = document.getElementById("quran-audio-status");
+      const isQuranPlaying = state.playingContext && state.playingContext.mode === "quran";
+      if (stopQuranBtn) stopQuranBtn.classList.toggle("hidden", !isQuranPlaying);
+      if (audioStatus) {
+        if (isQuranPlaying) {
+          const meta = SURAHS.find(s => s[0] === state.playingContext.surah);
+          audioStatus.textContent = `Dinleniyor: ${meta ? meta[1] : ""} ${state.playingContext.ayah}. Ayet (${reciter.name})`;
+          audioStatus.classList.remove("hidden");
+        } else {
+          audioStatus.classList.add("hidden");
+        }
+      }
+
+      document.querySelectorAll(".btn-play-ayah").forEach(btn => {
+        const sNo = parseInt(btn.dataset.playSurah, 10);
+        const aNo = parseInt(btn.dataset.playAyah, 10);
+        const row = document.getElementById(`ayah-row-${sNo}-${aNo}`);
+        const playingThis =
+          isQuranPlaying &&
+          state.playingContext.surah === sNo &&
+          state.playingContext.ayah === aNo;
+
+        if (playingThis) {
+          btn.className = "btn-play-ayah px-2.5 py-1 rounded-xl bg-accent text-[11px] font-medium transition flex items-center gap-1";
+          btn.innerHTML = `<svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span>Durdur</span>`;
+          if (row) row.classList.add("playing-ayah");
+        } else {
+          btn.className = "btn-play-ayah px-2.5 py-1 rounded-xl surface-soft text-[11px] font-medium transition flex items-center gap-1";
+          btn.innerHTML = `<svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span>Dinle</span>`;
+          if (row) row.classList.remove("playing-ayah");
+        }
+      });
+    }
+
+    function stopAllAudio() {
+      try {
+        audioEl.pause();
+        audioEl.currentTime = 0;
+      } catch {}
+      state.playingContext = null;
+      updateAudioButtonsUI();
+    }
+
+    async function getArabicAudioUrl(surahNo, ayahNo, reciterId) {
+      const key = `${surahNo}:${ayahNo}:${reciterId}`;
+      if (audioUrlCache.has(key)) return audioUrlCache.get(key);
+      const res = await fetch(`https://api.alquran.cloud/v1/ayah/${surahNo}:${ayahNo}/${reciterId}`);
+      if (!res.ok) throw new Error("Ses API hatası");
+      const json = await res.json();
+      const url = json?.data?.audio || json?.data?.audioSecondary?.[0];
+      if (!url) throw new Error("Ses dosyası bulunamadı");
+      audioUrlCache.set(key, url);
+      return url;
+    }
+
+    async function playArabicAyah(surahNo, ayahNo, mode = "daily") {
+      if (
+        state.playingContext &&
+        state.playingContext.mode === mode &&
+        state.playingContext.surah === surahNo &&
+        state.playingContext.ayah === ayahNo
+      ) {
+        stopAllAudio();
+        return;
+      }
+
+      stopAllAudio();
+      const reciter = getCurrentReciter();
+      state.playingContext = { mode, surah: surahNo, ayah: ayahNo };
+      updateAudioButtonsUI();
+
+      if (mode === "quran") {
+        const row = document.getElementById(`ayah-row-${surahNo}-${ayahNo}`);
+        if (row) row.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+
+      try {
+        const url = await getArabicAudioUrl(surahNo, ayahNo, reciter.id);
+        if (!state.playingContext || state.playingContext.surah !== surahNo || state.playingContext.ayah !== ayahNo) return;
+        audioEl.src = url;
+        await audioEl.play();
+      } catch {
+        stopAllAudio();
+        const hint = mode === "daily"
+          ? document.getElementById("daily-reciter-hint")
+          : document.getElementById("quran-audio-status");
+        if (hint) {
+          hint.textContent = "Ses dosyası yüklenemedi. İnternet bağlantınızı kontrol edin.";
+          hint.classList.remove("hidden");
+        }
+      }
+    }
+
+    audioEl.addEventListener("ended", () => {
+      if (!state.playingContext) return;
+      if (state.playingContext.mode === "quran" && state.autoPlayNext) {
+        const { surah, ayah } = state.playingContext;
+        const nextAyah = ayah + 1;
+        const meta = SURAHS.find(s => s[0] === surah);
+        if (meta && nextAyah <= meta[3]) {
+          playArabicAyah(surah, nextAyah, "quran");
+          return;
+        }
+      }
+      stopAllAudio();
+    });
+
+    // =========================================================================
+    // 5.2 YEREL HESAP YEDEK SİSTEMİ
     // =========================================================================
     const LOCAL_USERS_KEY = "gunun_ayeti_local_users_v1";
 
     function getLocalUsers() {
-      try {
-        return JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || "{}");
-      } catch {
-        return {};
-      }
+      try { return JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || "{}"); }
+      catch { return {}; }
     }
 
     function saveLocalUsers(users) {
-      try {
-        localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(users));
-      } catch (err) {
-        console.warn("Yerel kullanıcılar kaydedilemedi:", err);
-      }
+      try { localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(users)); }
+      catch (err) { console.warn("Yerel kullanıcılar kaydedilemedi:", err); }
     }
 
     function simplePassHash(str) {
@@ -1599,6 +1760,7 @@
       state.lang = acc.lang || "tr";
       const schList = getScholarsForLang(state.lang);
       state.scholarId = schList.some(s => s.id === acc.scholarId) ? acc.scholarId : schList[0].id;
+      state.reciterId = RECITERS.some(r => r.id === acc.reciterId) ? acc.reciterId : RECITERS[0].id;
       state.theme = ["system", "light", "dark"].includes(acc.theme) ? acc.theme : "system";
       state.lastBookmark = acc.lastBookmark || null;
       closeAuthModal();
@@ -1608,9 +1770,7 @@
     function localRegisterUser(username, email, password) {
       const key = email.toLowerCase();
       const users = getLocalUsers();
-      if (users[key]) {
-        return { ok: false, msg: "Bu e-posta adresi zaten kayıtlı." };
-      }
+      if (users[key]) return { ok: false, msg: "Bu e-posta adresi zaten kayıtlı." };
       const acc = {
         uid: "local-" + simplePassHash(key + Date.now()),
         username,
@@ -1619,6 +1779,7 @@
         registrationDate: formatYMD(new Date()),
         lang: state.lang || "tr",
         scholarId: state.scholarId || "tr.diyanet",
+        reciterId: state.reciterId || "ar.alafasy",
         theme: state.theme || "system",
         lastBookmark: state.lastBookmark || null
       };
@@ -1632,13 +1793,8 @@
       const id = (identifier || "").trim().toLowerCase();
       const users = getLocalUsers();
       let acc = null;
-
-      if (id.includes("@")) {
-        acc = users[id] || null;
-      } else {
-        acc = Object.values(users).find(u => (u.username || "").trim().toLowerCase() === id) || null;
-      }
-
+      if (id.includes("@")) acc = users[id] || null;
+      else acc = Object.values(users).find(u => (u.username || "").trim().toLowerCase() === id) || null;
       if (!acc) {
         return {
           ok: false,
@@ -1711,11 +1867,13 @@
       applyTheme(state.theme);
       renderLanguageSelect();
       renderScholarSelect();
+      renderReciterSelect();
       applyUIStrings();
       updateProfileUI();
       updateBookmarkUI();
       renderCalendar();
       renderVerse();
+      updateAudioButtonsUI();
     }
 
     function updateProfileUI() {
@@ -1773,9 +1931,9 @@
         username: preferredUsername || fbUser.displayName || (fbUser.email ? fbUser.email.split("@")[0] : "Kullanıcı"),
         email: fbUser.email || "",
         registrationDate: todayStr,
-        appEmailVerified: true,
         lang: state.lang || "tr",
         scholarId: state.scholarId || "tr.diyanet",
+        reciterId: state.reciterId || "ar.alafasy",
         theme: state.theme || "system",
         lastBookmark: state.lastBookmark || null
       };
@@ -1787,30 +1945,14 @@
             const d = snap.data();
             const oldDbEmail = (d.email || "").toLowerCase();
             profileData = { ...profileData, ...d };
-            // Firebase Auth üzerindeki e-posta her zaman tek doğruluk kaynağıdır
-            if (fbUser.email) {
-              const authEmail = fbUser.email.toLowerCase();
-              profileData.email = fbUser.email;
-              if (oldDbEmail && oldDbEmail !== authEmail) {
-                try {
-                  await updateDoc(userDocRef(fbUser.uid), { email: authEmail });
-                } catch {}
-                const unameKey = (profileData.username || "").trim().toLowerCase();
-                if (unameKey) {
-                  try {
-                    await setDoc(doc(db, "artifacts", appId, "public", "data", "usernames", unameKey), {
-                      username: profileData.username,
-                      email: authEmail,
-                      uid: fbUser.uid
-                    }, { merge: true });
-                  } catch {}
-                }
-                // Yerel yedekte eski e-posta varsa temizle
-                const localUsers = getLocalUsers();
-                if (localUsers[oldDbEmail]) {
-                  delete localUsers[oldDbEmail];
-                  saveLocalUsers(localUsers);
-                }
+            if (fbUser.email && oldDbEmail && oldDbEmail !== fbUser.email.toLowerCase()) {
+              const newEmail = fbUser.email.toLowerCase();
+              profileData.email = newEmail;
+              await updateDoc(userDocRef(fbUser.uid), { email: newEmail }).catch(() => {});
+              const localUsers = getLocalUsers();
+              if (localUsers[oldDbEmail]) {
+                delete localUsers[oldDbEmail];
+                saveLocalUsers(localUsers);
               }
             }
           } else {
@@ -1830,17 +1972,17 @@
       state.lang = profileData.lang || "tr";
       const schList = getScholarsForLang(state.lang);
       state.scholarId = schList.some(s => s.id === profileData.scholarId) ? profileData.scholarId : schList[0].id;
+      state.reciterId = RECITERS.some(r => r.id === profileData.reciterId) ? profileData.reciterId : RECITERS[0].id;
       state.theme = ["system", "light", "dark"].includes(profileData.theme) ? profileData.theme : "system";
       state.lastBookmark = profileData.lastBookmark || null;
 
-      if (typeof apiCache !== "undefined") apiCache.clear();
-
+      apiCache.clear();
       closeAuthModal();
       syncAppUI();
     }
 
     // =========================================================================
-    // 7. TEMA, DİL VE ALİM KONTROLLERİ
+    // 7. TEMA, DİL, ALİM VE HAFIZ KONTROLLERİ
     // =========================================================================
     function applyTheme(themeId, save = false) {
       state.theme = themeId;
@@ -1877,6 +2019,14 @@
       const sel = document.getElementById("select-scholar");
       sel.innerHTML = list.map(s =>
         `<option value="${s.id}" ${s.id === state.scholarId ? "selected" : ""}>${s.name}</option>`
+      ).join("");
+    }
+
+    function renderReciterSelect() {
+      const sel = document.getElementById("select-reciter");
+      if (!sel) return;
+      sel.innerHTML = RECITERS.map(r =>
+        `<option value="${r.id}" ${r.id === state.reciterId ? "selected" : ""}>${r.name}</option>`
       ).join("");
     }
 
@@ -1920,9 +2070,8 @@
     }
 
     // =========================================================================
-    // 8. GÜNÜN AYETİ (KUTUSUZ, SADE) — ALİM & MİSAFİR GERİ GİTME DÜZELTMELİ
+    // 8. GÜNÜN AYETİ
     // =========================================================================
-    // Seçili alimin, doğrudan O GÜNÜN AYETİ üzerinden oluşturduğu yorum
     function buildScholarVerseInterpretation(v, scholar, translationText) {
       const lang = state.lang;
       const kw = v.keyWord || v.ref;
@@ -1950,7 +2099,6 @@
       return `<strong>${v.ref}</strong> — <em>"${translationText}"</em>. Focusing on <strong>${kw}</strong>, ${scholar.name} interprets this verse in line with its core approach: ${scholar.methodNote || scholar.approach}`;
     }
 
-    // AI'ın doğrudan O GÜNÜN AYETİ üzerinden oluşturduğu yorum
     function buildAIVerseInterpretation(v, translationText) {
       const kw = v.keyWord || v.ref;
       const ctx = v.context || "";
@@ -1969,6 +2117,7 @@
     }
 
     async function renderVerse() {
+      stopAllAudio();
       const v = VERSES[state.verseIndex];
       const scholar = getCurrentScholar();
       const requestId = ++activeFetchId;
@@ -1992,7 +2141,6 @@
         noteEl.classList.add("hidden");
       }
 
-      // Önbellekte bu alim+ayet için meal varsa hemen göster ve yoruma aktar
       if (apiCache.has(cacheKey)) {
         const cachedText = apiCache.get(cacheKey);
         document.getElementById("verse-translation").textContent = cachedText;
@@ -2000,14 +2148,15 @@
         noteEl.classList.add("hidden");
         updateNavButtons();
         renderTafsir(cachedText);
+        updateAudioButtonsUI();
         return;
       }
 
-      // API yanıtı gelene kadar yerleşik metni göster
       document.getElementById("verse-translation").textContent = fallbackText;
       document.getElementById("verse-source-label").textContent = scholar.name;
       updateNavButtons();
       renderTafsir(fallbackText);
+      updateAudioButtonsUI();
 
       const dot = document.getElementById("api-status-dot");
       const dotTxt = document.getElementById("api-status-text");
@@ -2018,8 +2167,6 @@
         const res = await fetch(`https://api.alquran.cloud/v1/ayah/${v.surah}:${v.ayah}/${scholar.id}`);
         if (!res.ok) throw new Error("API error");
         const data = await res.json();
-
-        // Kullanıcı bu sırada başka bir güne/alime geçtiyse eski cevabı yoksay
         if (requestId !== activeFetchId) return;
 
         if (data && data.data && data.data.text) {
@@ -2030,14 +2177,13 @@
           renderTafsir(fetchedText);
         }
       } catch {
-        // Çevrimdışıysa yerleşik meal ve o ayete özel yorum ekranda kalır
       } finally {
         if (requestId === activeFetchId) dot.classList.add("hidden");
       }
     }
 
     // =========================================================================
-    // 9. ALİM VE AI'IN YORUMU PANELİ (GÜNÜN AYETİ ÜZERİNE)
+    // 9. ALİM VE AI'IN YORUMU PANELİ
     // =========================================================================
     function renderTafsir(overrideTranslation = null) {
       const v = VERSES[state.verseIndex];
@@ -2171,7 +2317,7 @@
     }
 
     // =========================================================================
-    // 11. KUR'AN-I KERİM OKUYUCU + "KALDIĞIM YER" TOGGLE YER İMİ
+    // 11. KUR'AN-I KERİM OKUYUCU + ARAPÇA DİNLEME + KALDIĞIM YER
     // =========================================================================
     function renderSurahList(filter = "") {
       const q = filter.trim().toLowerCase();
@@ -2205,6 +2351,9 @@
     }
 
     async function loadSurah(surahNo, scrollToAyah = null) {
+      if (state.playingContext && state.playingContext.mode === "quran" && state.playingContext.surah !== surahNo) {
+        stopAllAudio();
+      }
       state.activeSurah = surahNo;
       const meta = SURAHS.find(s => s[0] === surahNo) || [surahNo, "Sure", "", 0];
       const scholar = getCurrentScholar();
@@ -2257,7 +2406,15 @@
         return `
           <div id="ayah-row-${surahNo}-${ayahNum}" class="pb-6 border-b border-theme last:border-b-0 transition ${isBookmarked ? "bookmarked-ayah" : ""}">
             <div class="flex items-center justify-between mb-3 gap-2">
-              <span class="px-2.5 py-1 rounded-full bg-accent-soft text-[11px] font-semibold">${ayahNum}</span>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-full bg-accent-soft text-[11px] font-semibold">${ayahNum}</span>
+                <button data-play-surah="${surahNo}" data-play-ayah="${ayahNum}"
+                  class="btn-play-ayah px-2.5 py-1 rounded-xl surface-soft text-[11px] font-medium transition flex items-center gap-1"
+                  title="Sadece Arapça Dinle">
+                  <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                  <span>Dinle</span>
+                </button>
+              </div>
               <button data-bm-surah="${surahNo}" data-bm-ayah="${ayahNum}" data-bm-name="${surahName}"
                 class="btn-bookmark-ayah px-2.5 py-1 rounded-xl text-[11px] font-medium transition flex items-center gap-1.5 ${isBookmarked ? "bg-accent" : "surface-soft"}">
                 <svg class="w-3.5 h-3.5" fill="${isBookmarked ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -2270,6 +2427,14 @@
             ${state.showTr ? `<p class="font-serif-reading text-sm sm:text-base leading-relaxed text-muted">${a.tr}</p>` : ""}
           </div>`;
       }).join("");
+
+      container.querySelectorAll(".btn-play-ayah").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const sNo = parseInt(btn.dataset.playSurah, 10);
+          const aNo = parseInt(btn.dataset.playAyah, 10);
+          playArabicAyah(sNo, aNo, "quran");
+        });
+      });
 
       container.querySelectorAll(".btn-bookmark-ayah").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -2290,6 +2455,8 @@
         });
       });
 
+      updateAudioButtonsUI();
+
       if (scrollToAyah) {
         setTimeout(() => {
           const el = document.getElementById(`ayah-row-${surahNo}-${scrollToAyah}`);
@@ -2302,23 +2469,32 @@
     // 12. OLAY DİNLEYİCİLERİ
     // =========================================================================
     function initEvents() {
+      // Günlük Ayet Arapça Dinle Butonu
+      document.getElementById("btn-play-daily-verse").addEventListener("click", () => {
+        const v = VERSES[state.verseIndex];
+        playArabicAyah(v.surah, v.ayah, "daily");
+      });
+
+      // Kur'an Okuyucu Oto İlerleme ve Durdur
+      document.getElementById("btn-toggle-auto-play").addEventListener("click", (e) => {
+        state.autoPlayNext = !state.autoPlayNext;
+        e.target.textContent = state.autoPlayNext ? "Oto İlerle: Açık" : "Oto İlerle: Kapalı";
+        e.target.classList.toggle("bg-accent-soft", state.autoPlayNext);
+        e.target.classList.toggle("surface-soft", !state.autoPlayNext);
+      });
+      document.getElementById("btn-stop-quran-audio").addEventListener("click", stopAllAudio);
+
       // Auth Modal Açma / Kapatma
       document.getElementById("btn-close-auth").addEventListener("click", closeAuthModal);
       document.getElementById("auth-screen").addEventListener("click", (e) => {
         if (e.target.id === "auth-screen") closeAuthModal();
       });
       document.getElementById("btn-banner-login").addEventListener("click", () => openAuthModal("login"));
-
-      // Auth Sekme Geçişleri
       document.getElementById("tab-btn-login").addEventListener("click", () => switchAuthTab("login"));
       document.getElementById("tab-btn-register").addEventListener("click", () => switchAuthTab("register"));
       document.getElementById("btn-show-reset").addEventListener("click", () => switchAuthTab("reset"));
       document.getElementById("btn-back-login").addEventListener("click", () => switchAuthTab("login"));
-
-      // Misafir Olarak Devam Et
-      document.getElementById("btn-guest-login").addEventListener("click", () => {
-        closeAuthModal();
-      });
+      document.getElementById("btn-guest-login").addEventListener("click", closeAuthModal);
 
       // Google ile Giriş Yap
       document.getElementById("btn-google-login").addEventListener("click", async () => {
@@ -2343,39 +2519,28 @@
           }
 
           if (snapExists && snapData?.appEmailVerified !== false) {
-            // Hesap zaten var ve doğrulanmış — doğrulama e-postası göndermeden doğrudan giriş yap
             await loadOrCreateUserProfile(gUser);
             return;
           }
 
           if (snapExists && snapData?.appEmailVerified === false) {
-            // E-posta doğrulama linkine tıklandığında bırakılan yerel işaretçi varsa Firestore'u güncelle ve içeri al
             const verifiedMarkerKey = "ga_verified_uid_" + gUser.uid;
             if (localStorage.getItem(verifiedMarkerKey) === "1") {
               if (db) {
-                try {
-                  await updateDoc(userDocRef(gUser.uid), { appEmailVerified: true });
-                } catch {}
+                try { await updateDoc(userDocRef(gUser.uid), { appEmailVerified: true }); } catch {}
               }
               localStorage.removeItem(verifiedMarkerKey);
               localStorage.removeItem("ga_pending_google_verify_uid");
               await loadOrCreateUserProfile(gUser);
               return;
             }
-
-            // Henüz doğrulanmamış — tekrar doğrulama bağlantısı gönder ve oturumu kapat
             localStorage.setItem("ga_pending_google_verify_uid", gUser.uid);
-            try {
-              await sendEmailVerification(gUser, ACTION_CODE_SETTINGS);
-            } catch (verifyErr) {
-              console.warn("Google doğrulama e-postası tekrar gönderilemedi:", verifyErr);
-            }
+            try { await sendEmailVerification(gUser, ACTION_CODE_SETTINGS); } catch {}
             try { await signOut(auth); } catch {}
             showAuthMsg("Giriş yapmadan önce Google hesabınızı doğrulamanız gerekiyor. Doğrulama bağlantısı Gmail adresinize tekrar gönderildi; lütfen gelen kutunuzu (ve spam klasörünü) kontrol edip doğruladıktan sonra tekrar giriş yapın.");
             return;
           }
 
-          // Uygulamada hesabı henüz yoksa ilk profili appEmailVerified: false olarak oluştur
           const todayStr = formatYMD(new Date());
           const initialUsername = gUser.displayName || (gUser.email ? gUser.email.split("@")[0] : "Kullanıcı");
           const initialProfile = {
@@ -2385,16 +2550,13 @@
             appEmailVerified: false,
             lang: state.lang || "tr",
             scholarId: state.scholarId || "tr.diyanet",
+            reciterId: state.reciterId || "ar.alafasy",
             theme: state.theme || "system",
             lastBookmark: state.lastBookmark || null
           };
 
           if (db) {
-            try {
-              await setDoc(userDocRef(gUser.uid), initialProfile);
-            } catch (err) {
-              console.warn("İlk Google profili kaydedilemedi:", err);
-            }
+            try { await setDoc(userDocRef(gUser.uid), initialProfile); } catch {}
             if (gUser.email) {
               const safeUname = initialUsername.trim().toLowerCase();
               if (safeUname && !containsProfanity(safeUname)) {
@@ -2409,28 +2571,15 @@
             }
           }
 
-          // Doğrulama bağlantısı gönder, bekleyen UID'yi kaydet ve hemen oturumu kapat
           localStorage.setItem("ga_pending_google_verify_uid", gUser.uid);
-          try {
-            await sendEmailVerification(gUser, ACTION_CODE_SETTINGS);
-          } catch (verifyErr) {
-            console.warn("Google doğrulama e-postası gönderilemedi:", verifyErr);
-          }
+          try { await sendEmailVerification(gUser, ACTION_CODE_SETTINGS); } catch {}
           try { await signOut(auth); } catch {}
           showAuthMsg("Hesabınız oluşturuldu! Gmail adresinize bir doğrulama bağlantısı gönderildi. Lütfen gelen kutunuzu (ve spam klasörünü) kontrol edip doğruladıktan sonra giriş yapın.", "success");
-          return;
         } catch (err) {
-          if (err.code === "auth/popup-closed-by-user") {
-            showAuthMsg("Google giriş penceresi kapatıldı.");
-          } else if (err.code === "auth/popup-blocked") {
-            showAuthMsg("Tarayıcı açılır pencereyi engelledi. Lütfen pop-up izni verip tekrar deneyin.");
-          } else if (err.code === "auth/unauthorized-domain") {
-            showAuthMsg("Bu alan adı Firebase Authentication ayarlarında yetkilendirilmemiş.");
-          } else if (isFirebaseEnvError(err)) {
-            showAuthMsg("Bu önizleme ortamında Google ile giriş aktif değil. Canlı Firebase projenizde Authentication > Sign-in method > Google seçeneğini etkinleştirin.");
-          } else {
-            showAuthMsg("Google ile giriş yapılamadı. Lütfen tekrar deneyin.");
-          }
+          if (err.code === "auth/popup-closed-by-user") showAuthMsg("Google giriş penceresi kapatıldı.");
+          else if (err.code === "auth/popup-blocked") showAuthMsg("Tarayıcı açılır pencereyi engelledi. Lütfen pop-up izni verip tekrar deneyin.");
+          else if (err.code === "auth/unauthorized-domain") showAuthMsg("Bu alan adı Firebase Authentication ayarlarında yetkilendirilmemiş.");
+          else showAuthMsg("Google ile giriş yapılamadı. Lütfen tekrar deneyin.");
         }
       });
 
@@ -2460,12 +2609,8 @@
           if (db) {
             try {
               const uSnap = await getDoc(doc(db, "artifacts", appId, "public", "data", "usernames", unameLower));
-              if (uSnap.exists() && uSnap.data()?.email) {
-                resolvedEmail = uSnap.data().email.toLowerCase();
-              }
-            } catch (err) {
-              console.warn("Kullanıcı adı çözümlenemedi:", err);
-            }
+              if (uSnap.exists() && uSnap.data()?.email) resolvedEmail = uSnap.data().email.toLowerCase();
+            } catch {}
           }
           if (!resolvedEmail) {
             const localUsers = getLocalUsers();
@@ -2481,9 +2626,7 @@
         try {
           const cred = await signInWithEmailAndPassword(auth, resolvedEmail, pass);
           if (!cred.user.emailVerified) {
-            try {
-              await sendEmailVerification(cred.user, ACTION_CODE_SETTINGS);
-            } catch {}
+            try { await sendEmailVerification(cred.user, ACTION_CODE_SETTINGS); } catch {}
             try { await signOut(auth); } catch {}
             showAuthMsg("Giriş yapmadan önce e-posta adresinizi doğrulamanız gerekiyor. Doğrulama bağlantısı e-postanıza tekrar gönderildi; lütfen gelen kutunuzu (ve spam klasörünü) kontrol edin.");
             return;
@@ -2534,7 +2677,6 @@
           const cred = await createUserWithEmailAndPassword(auth, email, pass);
           try { await updateProfile(cred.user, { displayName: username }); } catch {}
 
-          // İlk Firestore profili ve kullanıcı adı eşleşmesini oluştur
           if (db) {
             const todayStr = formatYMD(new Date());
             try {
@@ -2544,29 +2686,21 @@
                 registrationDate: todayStr,
                 lang: state.lang || "tr",
                 scholarId: state.scholarId || "tr.diyanet",
+                reciterId: state.reciterId || "ar.alafasy",
                 theme: state.theme || "system",
                 lastBookmark: state.lastBookmark || null
               });
-            } catch (profErr) {
-              console.warn("İlk profil kaydedilemedi:", profErr);
-            }
+            } catch {}
             try {
               await setDoc(doc(db, "artifacts", appId, "public", "data", "usernames", username.toLowerCase()), {
                 username,
                 email,
                 uid: cred.user.uid
               });
-            } catch (mapErr) {
-              console.warn("Kullanıcı adı eşleşmesi kaydedilemedi:", mapErr);
-            }
+            } catch {}
           }
 
-          // Doğrulama bağlantısını gönder ve doğrulanana kadar oturumu kapat
-          try {
-            await sendEmailVerification(cred.user, ACTION_CODE_SETTINGS);
-          } catch (verifyErr) {
-            console.warn("Doğrulama e-postası gönderilemedi:", verifyErr);
-          }
+          try { await sendEmailVerification(cred.user, ACTION_CODE_SETTINGS); } catch {}
           try { await signOut(auth); } catch {}
 
           switchAuthTab("login");
@@ -2609,7 +2743,6 @@
 
         const localUsers = getLocalUsers();
         const hasLocalAccount = Boolean(localUsers[email]);
-
         const showPreviewReset = () => {
           if (!hasLocalAccount) {
             showAuthMsg("Bu e-posta adresiyle kayıtlı bir hesap bulunamadı.");
@@ -2629,17 +2762,11 @@
           await sendPasswordResetEmail(auth, email, ACTION_CODE_SETTINGS);
           showAuthMsg("Şifre sıfırlama bağlantısı e-posta adresinize gönderildi. Lütfen gelen kutunuzu ve spam/gereksiz klasörünü kontrol edin.", "success");
         } catch (err) {
-          if (isFirebaseEnvError(err) || hasLocalAccount) {
-            showPreviewReset();
-          } else if (err.code === "auth/invalid-email") {
-            showAuthMsg("Geçersiz bir e-posta adresi girdiniz.");
-          } else if (err.code === "auth/user-not-found") {
-            showAuthMsg("Bu e-posta adresiyle kayıtlı bir hesap bulunamadı.");
-          } else if (err.code === "auth/too-many-requests") {
-            showAuthMsg("Çok fazla deneme yaptınız. Lütfen biraz bekleyip tekrar deneyin.");
-          } else {
-            showAuthMsg("Şifre sıfırlama bağlantısı gönderilemedi. Lütfen tekrar deneyin.");
-          }
+          if (isFirebaseEnvError(err) || hasLocalAccount) showPreviewReset();
+          else if (err.code === "auth/invalid-email") showAuthMsg("Geçersiz bir e-posta adresi girdiniz.");
+          else if (err.code === "auth/user-not-found") showAuthMsg("Bu e-posta adresiyle kayıtlı bir hesap bulunamadı.");
+          else if (err.code === "auth/too-many-requests") showAuthMsg("Çok fazla deneme yaptınız. Lütfen biraz bekleyip tekrar deneyin.");
+          else showAuthMsg("Şifre sıfırlama bağlantısı gönderilemedi. Lütfen tekrar deneyin.");
         }
       });
 
@@ -2655,7 +2782,6 @@
         clearAuthMsg();
         const newPass = document.getElementById("reset-new-password").value;
         const confirmPass = document.getElementById("reset-new-password-confirm").value;
-
         if (!pendingResetEmail) {
           showAuthMsg("Lütfen önce e-posta adresinizle sıfırlama bağlantısı isteyin.");
           return;
@@ -2696,9 +2822,9 @@
         }
       });
 
-      // Giriş Yap / Çıkış Yap
       document.getElementById("btn-logout").addEventListener("click", async () => {
         profPop.classList.add("hidden");
+        stopAllAudio();
         if (state.isGuest) {
           openAuthModal("login");
           return;
@@ -2712,12 +2838,13 @@
         state.seed = "public-daily-verse";
         state.lang = "tr";
         state.scholarId = "tr.diyanet";
+        state.reciterId = "ar.alafasy";
         state.theme = "system";
         state.lastBookmark = null;
         syncAppUI();
       });
 
-      // Hesap Yönetimi Modal (Kullanıcı Adı, E-posta, Şifre, Hesap Silme)
+      // Hesap Ayarları Modal
       const accBackdrop = document.getElementById("account-backdrop");
       const accMsg = document.getElementById("acc-message");
       const accTabProfile = document.getElementById("acc-tab-profile");
@@ -2742,18 +2869,14 @@
         formChangeEmail.classList.toggle("hidden", tab !== "email");
         formChangePassword.classList.toggle("hidden", tab !== "password");
         accPanelDelete.classList.toggle("hidden", tab !== "delete");
-
         [
           [accTabProfile, "profile"],
           [accTabEmail, "email"],
           [accTabPassword, "password"],
           [accTabDelete, "delete"]
         ].forEach(([btn, key]) => {
-          btn.className = tab === key
-            ? "py-2 rounded-xl transition bg-accent"
-            : "py-2 rounded-xl transition text-muted";
+          btn.className = tab === key ? "py-2 rounded-xl transition bg-accent" : "py-2 rounded-xl transition text-muted";
         });
-
         document.getElementById("delete-step-initial").classList.remove("hidden");
         document.getElementById("delete-step-confirm").classList.add("hidden");
         document.getElementById("delete-password-input").value = "";
@@ -2784,13 +2907,11 @@
       accTabPassword.addEventListener("click", () => switchAccTab("password"));
       accTabDelete.addEventListener("click", () => switchAccTab("delete"));
 
-      // 1) Kullanıcı Adı Güncelleme
       formEditUsername.addEventListener("submit", async (e) => {
         e.preventDefault();
         clearAccMsg();
         if (state.isGuest || !state.user) return;
         const newName = document.getElementById("edit-username-input").value.trim();
-
         if (newName.length < 3 || newName.length > 24) {
           showAccMsg("Kullanıcı adı 3 ile 24 karakter arasında olmalıdır.");
           return;
@@ -2812,9 +2933,7 @@
           }
           updateLocalAccountData(state.user.email, { username: newName });
         } else if (firebaseReady && auth?.currentUser) {
-          try {
-            await updateProfile(auth.currentUser, { displayName: newName });
-          } catch {}
+          try { await updateProfile(auth.currentUser, { displayName: newName }); } catch {}
           if (db) {
             try {
               if (oldName && oldName.toLowerCase() !== newName.toLowerCase()) {
@@ -2829,23 +2948,18 @@
           }
           await persistUserSettings({ username: newName });
         }
-
         state.user.username = newName;
         updateProfileUI();
         showAccMsg("Kullanıcı adınız başarıyla güncellendi.", "success");
       });
 
-      // 1.5) E-posta Değiştirme
       formChangeEmail.addEventListener("submit", async (e) => {
         e.preventDefault();
         clearAccMsg();
         if (state.isGuest || !state.user) return;
-
         const newEmail = document.getElementById("new-email-input").value.trim().toLowerCase();
         const currPass = document.getElementById("email-curr-password-input").value;
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-        if (!emailRegex.test(newEmail)) {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
           showAccMsg("Lütfen geçerli bir e-posta adresi girin.");
           return;
         }
@@ -2891,22 +3005,15 @@
             formChangeEmail.reset();
             showAccMsg("Yeni e-posta adresinize doğrulama bağlantısı gönderildi. Lütfen gelen kutunuzu (ve spam klasörünü) kontrol edip bağlantıya tıklayın.", "success");
           } catch (err) {
-            if (err.code === "auth/wrong-password" || err.code === "auth/invalid-credential") {
-              showAccMsg("Mevcut şifreniz hatalı.");
-            } else if (err.code === "auth/email-already-in-use") {
-              showAccMsg("Bu e-posta adresi zaten başka bir hesap tarafından kullanılıyor.");
-            } else if (err.code === "auth/invalid-email") {
-              showAccMsg("Geçersiz bir e-posta adresi girdiniz.");
-            } else if (err.code === "auth/requires-recent-login") {
-              showAccMsg("Güvenlik için çıkış yapıp tekrar giriş yaptıktan sonra deneyin.");
-            } else {
-              showAccMsg("E-posta değiştirme isteği gönderilemedi. Lütfen tekrar deneyin.");
-            }
+            if (err.code === "auth/wrong-password" || err.code === "auth/invalid-credential") showAccMsg("Mevcut şifreniz hatalı.");
+            else if (err.code === "auth/email-already-in-use") showAccMsg("Bu e-posta adresi zaten başka bir hesap tarafından kullanılıyor.");
+            else if (err.code === "auth/invalid-email") showAccMsg("Geçersiz bir e-posta adresi girdiniz.");
+            else if (err.code === "auth/requires-recent-login") showAccMsg("Güvenlik için çıkış yapıp tekrar giriş yaptıktan sonra deneyin.");
+            else showAccMsg("E-posta değiştirme isteği gönderilemedi. Lütfen tekrar deneyin.");
           }
         }
       });
 
-      // 2) Şifre Değiştirme
       formChangePassword.addEventListener("submit", async (e) => {
         e.preventDefault();
         clearAccMsg();
@@ -2914,39 +3021,22 @@
         const currPass = document.getElementById("curr-password-input").value;
         const newPass = document.getElementById("new-password-input").value;
         const confirmPass = document.getElementById("new-password-confirm").value;
-
-        if (newPass.length < 6) {
-          showAccMsg("Yeni şifre en az 6 karakter olmalıdır.");
-          return;
-        }
-        if (newPass !== confirmPass) {
-          showAccMsg("Yeni şifreler birbiriyle eşleşmiyor.");
-          return;
-        }
-        if (newPass === currPass) {
-          showAccMsg("Eski şifre ile yeni şifre aynı olamaz.");
-          return;
-        }
+        if (newPass.length < 6) return showAccMsg("Yeni şifre en az 6 karakter olmalıdır.");
+        if (newPass !== confirmPass) return showAccMsg("Yeni şifreler birbiriyle eşleşmiyor.");
+        if (newPass === currPass) return showAccMsg("Eski şifre ile yeni şifre aynı olamaz.");
 
         if (state.isLocalAuth) {
           const users = getLocalUsers();
           const acc = users[(state.user.email || "").toLowerCase()];
-          if (!acc || acc.passHash !== simplePassHash(currPass)) {
-            showAccMsg("Mevcut şifreniz hatalı.");
-            return;
-          }
+          if (!acc || acc.passHash !== simplePassHash(currPass)) return showAccMsg("Mevcut şifreniz hatalı.");
           updateLocalAccountData(state.user.email, { passHash: simplePassHash(newPass) });
           formChangePassword.reset();
-          showAccMsg("Şifreniz başarıyla değiştirildi.", "success");
-          return;
+          return showAccMsg("Şifreniz başarıyla değiştirildi.", "success");
         }
 
         if (firebaseReady && auth?.currentUser) {
           const userEmail = auth.currentUser.email;
-          if (!userEmail) {
-            showAccMsg("Bu hesap türünde şifre değiştirme desteklenmiyor.");
-            return;
-          }
+          if (!userEmail) return showAccMsg("Bu hesap türünde şifre değiştirme desteklenmiyor.");
           try {
             const cred = EmailAuthProvider.credential(userEmail, currPass);
             await reauthenticateWithCredential(auth.currentUser, cred);
@@ -2954,20 +3044,14 @@
             formChangePassword.reset();
             showAccMsg("Şifreniz başarıyla değiştirildi.", "success");
           } catch (err) {
-            if (err.code === "auth/wrong-password" || err.code === "auth/invalid-credential") {
-              showAccMsg("Mevcut şifreniz hatalı.");
-            } else if (err.code === "auth/weak-password") {
-              showAccMsg("Yeni şifre çok zayıf. En az 6 karakter kullanın.");
-            } else if (err.code === "auth/requires-recent-login") {
-              showAccMsg("Güvenlik için çıkış yapıp tekrar giriş yaptıktan sonra deneyin.");
-            } else {
-              showAccMsg("Şifre değiştirilemedi. Google ile giriş yaptıysanız şifre değişikliği Google hesabınızdan yapılır.");
-            }
+            if (err.code === "auth/wrong-password" || err.code === "auth/invalid-credential") showAccMsg("Mevcut şifreniz hatalı.");
+            else if (err.code === "auth/weak-password") showAccMsg("Yeni şifre çok zayıf. En az 6 karakter kullanın.");
+            else if (err.code === "auth/requires-recent-login") showAccMsg("Güvenlik için çıkış yapıp tekrar giriş yaptıktan sonra deneyin.");
+            else showAccMsg("Şifre değiştirilemedi. Google ile giriş yaptıysanız şifre değişikliği Google hesabınızdan yapılır.");
           }
         }
       });
 
-      // 3) Hesabı Silme (Çift Adımlı Onay)
       document.getElementById("btn-delete-start").addEventListener("click", () => {
         clearAccMsg();
         document.getElementById("delete-step-initial").classList.add("hidden");
@@ -2988,10 +3072,7 @@
           const users = getLocalUsers();
           const key = (state.user.email || "").toLowerCase();
           const acc = users[key];
-          if (acc && acc.passHash !== simplePassHash(passVal)) {
-            showAccMsg("Hesabı silmek için mevcut şifrenizi doğru girin.");
-            return;
-          }
+          if (acc && acc.passHash !== simplePassHash(passVal)) return showAccMsg("Hesabı silmek için mevcut şifrenizi doğru girin.");
           delete users[key];
           saveLocalUsers(users);
         } else if (firebaseReady && auth?.currentUser) {
@@ -2999,10 +3080,7 @@
           try {
             const usesPassword = (fbUser.providerData || []).some(p => p.providerId === "password");
             if (usesPassword) {
-              if (!passVal) {
-                showAccMsg("Hesabı silmek için mevcut şifrenizi girin.");
-                return;
-              }
+              if (!passVal) return showAccMsg("Hesabı silmek için mevcut şifrenizi girin.");
               const cred = EmailAuthProvider.credential(fbUser.email, passVal);
               await reauthenticateWithCredential(fbUser, cred);
             }
@@ -3014,24 +3092,21 @@
             }
             await deleteUser(fbUser);
           } catch (err) {
-            if (err.code === "auth/wrong-password" || err.code === "auth/invalid-credential") {
-              showAccMsg("Mevcut şifreniz hatalı.");
-            } else if (err.code === "auth/requires-recent-login") {
-              showAccMsg("Güvenlik nedeniyle hesabınızı silmek için çıkış yapıp tekrar giriş yapın.");
-            } else {
-              showAccMsg("Hesap silinemedi. Lütfen tekrar deneyin.");
-            }
-            return;
+            if (err.code === "auth/wrong-password" || err.code === "auth/invalid-credential") return showAccMsg("Mevcut şifreniz hatalı.");
+            if (err.code === "auth/requires-recent-login") return showAccMsg("Güvenlik nedeniyle hesabınızı silmek için çıkış yapıp tekrar giriş yapın.");
+            return showAccMsg("Hesap silinemedi. Lütfen tekrar deneyin.");
           }
         }
 
         closeAccModal();
+        stopAllAudio();
         state.isGuest = true;
         state.isLocalAuth = false;
         state.user = null;
         state.seed = "public-daily-verse";
         state.lang = "tr";
         state.scholarId = "tr.diyanet";
+        state.reciterId = "ar.alafasy";
         state.theme = "system";
         state.lastBookmark = null;
         syncAppUI();
@@ -3077,14 +3152,11 @@
         const langScholars = getScholarsForLang(state.lang);
         state.scholarId = langScholars[0].id;
         persistUserSettings({ lang: state.lang, scholarId: state.scholarId });
-
         renderScholarSelect();
         applyUIStrings();
         renderCalendar();
         renderVerse();
-        if (document.getElementById("quran-backdrop").classList.contains("open")) {
-          loadSurah(state.activeSurah);
-        }
+        if (document.getElementById("quran-backdrop").classList.contains("open")) loadSurah(state.activeSurah);
       });
 
       // Alim Değişimi
@@ -3093,9 +3165,14 @@
         persistUserSettings({ scholarId: state.scholarId });
         updateQuranScholarBadge();
         renderVerse();
-        if (document.getElementById("quran-backdrop").classList.contains("open")) {
-          loadSurah(state.activeSurah);
-        }
+        if (document.getElementById("quran-backdrop").classList.contains("open")) loadSurah(state.activeSurah);
+      });
+
+      // Hafız (Arapça Kıraat) Değişimi
+      document.getElementById("select-reciter").addEventListener("change", (e) => {
+        state.reciterId = e.target.value;
+        persistUserSettings({ reciterId: state.reciterId });
+        stopAllAudio();
       });
 
       // Takvim
@@ -3159,7 +3236,6 @@
         renderVerse();
       });
 
-      // Ayet alanında kopyalama/kesme/sağ tık engeli
       const verseArea = document.getElementById("verse-area");
       ["copy", "cut", "contextmenu"].forEach(evtName => {
         verseArea.addEventListener(evtName, (e) => e.preventDefault());
@@ -3167,6 +3243,7 @@
 
       // Kur'an-ı Kerim Okuyucu Modal
       const openQuran = () => {
+        stopAllAudio();
         document.getElementById("quran-backdrop").classList.add("open");
         document.getElementById("quran-modal").classList.add("open");
         updateQuranScholarBadge();
@@ -3178,6 +3255,7 @@
         }
       };
       const closeQuran = () => {
+        stopAllAudio();
         document.getElementById("quran-backdrop").classList.remove("open");
         document.getElementById("quran-modal").classList.remove("open");
       };
@@ -3232,7 +3310,6 @@
       });
     }
 
-    // Firebase şifre sıfırlama, e-posta doğrulama ve e-posta değiştirme linklerinden (?mode=...&oobCode=...) gelindiğinde çalışır
     async function initFirebaseActionResetHandler() {
       const params = new URLSearchParams(window.location.search);
       const mode = params.get("mode");
@@ -3253,14 +3330,10 @@
         msgBox.className = `px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed ${type === "success" ? "msg-success" : "msg-error"}`;
         msgBox.classList.remove("hidden");
       };
-
-      const cleanUrl = () => {
-        window.history.replaceState({}, document.title, window.location.pathname);
-      };
+      const cleanUrl = () => window.history.replaceState({}, document.title, window.location.pathname);
 
       backdrop.classList.remove("hidden");
       form.classList.add("hidden");
-
       cancelBtn.addEventListener("click", () => {
         cleanUrl();
         backdrop.classList.add("hidden");
@@ -3273,16 +3346,12 @@
         return;
       }
 
-      // 0) E-posta Doğrulama Ekranı (Yeni Kayıt)
       if (mode === "verifyEmail") {
         if (titleEl) titleEl.textContent = "E-posta Doğrulama";
         subtitle.textContent = "E-posta adresiniz doğrulanıyor...";
         try {
           await applyActionCode(auth, oobCode);
-          if (auth.currentUser) {
-            try { await auth.currentUser.reload(); } catch {}
-          }
-          // İlk kez Google ile kayıt olan kullanıcı için appEmailVerified bayrağını işaretle
+          if (auth.currentUser) try { await auth.currentUser.reload(); } catch {}
           const pendingUid = localStorage.getItem("ga_pending_google_verify_uid");
           if (pendingUid) {
             localStorage.setItem("ga_verified_uid_" + pendingUid, "1");
@@ -3305,7 +3374,6 @@
         return;
       }
 
-      // 1) E-posta Değiştirme / Doğrulama Ekranı
       if (mode === "verifyAndChangeEmail") {
         if (titleEl) titleEl.textContent = "E-posta Değişikliği";
         subtitle.textContent = "Yeni e-posta adresiniz doğrulanıyor...";
@@ -3317,9 +3385,7 @@
               await auth.currentUser.reload();
               const newEmail = (auth.currentUser.email || "").toLowerCase();
               if (newEmail && db) {
-                try {
-                  await updateDoc(userDocRef(auth.currentUser.uid), { email: newEmail });
-                } catch {}
+                try { await updateDoc(userDocRef(auth.currentUser.uid), { email: newEmail }); } catch {}
                 const uname = (state.user?.username || auth.currentUser.displayName || "").trim().toLowerCase();
                 if (uname) {
                   try {
@@ -3342,14 +3408,13 @@
           subtitle.textContent = "İşlem tamamlandı.";
           showFbResetMsg("E-posta adresiniz başarıyla güncellendi ve doğrulandı. Giriş menüsünden yeni e-posta adresinizle giriş yapabilirsiniz.", "success");
           cancelBtn.textContent = "Giriş Menüsüne Dön";
-        } catch (err) {
+        } catch {
           subtitle.textContent = "Bağlantı geçersiz veya süresi dolmuş.";
           showFbResetMsg("Bu e-posta doğrulama bağlantısının süresi dolmuş veya daha önce kullanılmış. Lütfen Hesap Ayarları > E-posta bölümünden yeniden deneyin.");
         }
         return;
       }
 
-      // 2) Şifre Sıfırlama Ekranı
       if (titleEl) titleEl.textContent = "Yeni Şifre Belirle";
       let targetEmail = "";
       try {
@@ -3365,22 +3430,13 @@
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
         msgBox.classList.add("hidden");
-
         const newPass = document.getElementById("fb-reset-new-pass").value;
         const confirmPass = document.getElementById("fb-reset-new-pass-confirm").value;
-
-        if (newPass.length < 6) {
-          showFbResetMsg("Yeni şifre en az 6 karakter olmalıdır.");
-          return;
-        }
-        if (newPass !== confirmPass) {
-          showFbResetMsg("Girdiğiniz şifreler birbiriyle eşleşmiyor.");
-          return;
-        }
+        if (newPass.length < 6) return showFbResetMsg("Yeni şifre en az 6 karakter olmalıdır.");
+        if (newPass !== confirmPass) return showFbResetMsg("Girdiğiniz şifreler birbiriyle eşleşmiyor.");
 
         submitBtn.disabled = true;
         submitBtn.textContent = "Güncelleniyor...";
-
         try {
           await confirmPasswordReset(auth, oobCode, newPass);
           cleanUrl();
@@ -3390,13 +3446,9 @@
           document.getElementById("login-password").value = "";
           showAuthMsg("Şifreniz başarıyla güncellendi! Yeni şifrenizle giriş yapabilirsiniz.", "success");
         } catch (err) {
-          if (err.code === "auth/weak-password") {
-            showFbResetMsg("Yeni şifre çok zayıf. En az 6 karakter kullanın.");
-          } else if (err.code === "auth/expired-action-code" || err.code === "auth/invalid-action-code") {
-            showFbResetMsg("Bu bağlantının süresi dolmuş veya zaten kullanılmış. Lütfen yeni bir bağlantı isteyin.");
-          } else {
-            showFbResetMsg("Şifre güncellenemedi. Lütfen tekrar deneyin.");
-          }
+          if (err.code === "auth/weak-password") showFbResetMsg("Yeni şifre çok zayıf. En az 6 karakter kullanın.");
+          else if (err.code === "auth/expired-action-code" || err.code === "auth/invalid-action-code") showFbResetMsg("Bu bağlantının süresi dolmuş veya zaten kullanılmış. Lütfen yeni bir bağlantı isteyin.");
+          else showFbResetMsg("Şifre güncellenemedi. Lütfen tekrar deneyin.");
         } finally {
           submitBtn.disabled = false;
           submitBtn.textContent = "Şifreyi Güncelle";
